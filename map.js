@@ -169,7 +169,7 @@
       if (opts.cat) { map.jumpTo({ zoom: Math.max(cfg.zoom, 15.2) }); var cb = document.querySelector('#chips [data-c="' + opts.cat + '"]'); if (cb) { cb.click(); cb.parentNode.scrollLeft = cb.offsetLeft - 14; } }
       // Пеший маршрут гида: заранее построен по дорогам OSM и лежит в data/<город>.json (работает офлайн)
       fetch('data/' + cfg.file + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
-        if (!g || !g.route || opts.toShip || opts.cat) return;
+        if (!g || !g.route || opts.toShip || opts.cat || cfg.noRoute) return;
         var add = function () {
           if (map.getSource('route')) return;
           // отрезки: пешком — сплошная линия, на транспорте (mode=ride) — пунктир
@@ -185,7 +185,8 @@
           var bb = g.route.coords.reduce(function (b, c) { return [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])]; }, [180, 90, -180, -90]);
           map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 36, duration: 0 });
         };
-        if (map.isStyleLoaded()) add(); else map.once('load', add);
+        // add() не повторяется (проверяет source); стиль мог загрузиться до ответа fetch — пробуем сразу, по load и по idle
+        if (map.isStyleLoaded()) add(); map.once('load', add); map.once('idle', add);
       }).catch(function () {});
       return map;
     }).catch(function () {

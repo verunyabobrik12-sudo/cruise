@@ -23,7 +23,7 @@ window.APP_MAPS = {
   ],
   izmir: [{ file: 'izmir', minZoom: 13, label: 'Измир', center: [27.143, 38.436], zoom: 13.3, ship: [27.1513, 38.4435, 'Порт Альсанджак (точка примерная, вход — по программе дня)'], pois: [['1 Часовая башня', 27.12870, 38.41886, 'see'], ['2 Агора', 27.1385, 38.4189, 'see'], ['3 Кемеральты', 27.1359, 38.4197, 'see'], ['4 Мечеть Хисар', 27.13359, 38.42149, 'see'], ['5 Кызларагасы, кофе', 27.13326, 38.42123, 'eat'], ['6 Кордон', 27.1396, 38.4357, 'see']] }],
 };
-window.APP_MAPS['istanbul-hotel'] = [Object.assign({}, window.APP_MAPS.istanbul[0], { center: [28.9304, 41.0229], zoom: 14.5, ship: [28.9304, 41.0229, 'Отель Akgün Istanbul'], to: 'отеля', pois: [['О Отель Akgün', 28.9304, 41.0229, 'see']].concat(window.APP_MAPS.istanbul[0].pois) })];
+window.APP_MAPS['istanbul-hotel'] = [Object.assign({}, window.APP_MAPS.istanbul[0], { noRoute: true, center: [28.9304, 41.0229], zoom: 14.5, ship: [28.9304, 41.0229, 'Отель Akgün Istanbul'], to: 'отеля', pois: [['О Отель Akgün', 28.9304, 41.0229, 'see']].concat(window.APP_MAPS.istanbul[0].pois) })];
 window.APP_MAPS['istanbul-end'] = window.APP_MAPS.istanbul;
 // Файлы карт — только портов текущей поездки (APP_DATA выбирается в trips/select.js до этого файла)
 window.APP_MAP_FILES = (function () {
