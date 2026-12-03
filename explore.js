@@ -46,7 +46,7 @@
   function myCabin(s) { var v = cabinNo(); return v && window.Decks ? window.Decks.cabin(s, v) : null; }
   function overview(s) {
     var c = myCabin(s);
-    return planTop('Схема палуб', '#/ship') + '<p class="intro">Нажмите на палубу. Сверху самые высокие, как кнопки в лифте.</p><div class="lift">' + s.decks.map(function (d) {
+    return planTop('Схема палуб', '#/ship') + '<form id="cab-find" class="cab-find"><input inputmode="numeric" maxlength="5" placeholder="Найти каюту, например 9200" value="' + esc(cabinNo()) + '" aria-label="Номер каюты"><button type="submit">Найти</button></form><p class="intro" id="cab-out">Или нажмите на палубу. Сверху самые высокие, как кнопки в лифте.</p><div class="lift">' + s.decks.map(function (d) {
       var names = onDeck(s, d.n).map(function (p) { return p.title; });
       if (d.cabins) names.push('каюты ' + d.cabins[0] + '–' + d.cabins[1]);
       var mine = c && c.deck.n === d.n;
@@ -74,7 +74,54 @@
     }).join('') + '<div class="stern">корма</div></div>';
     return planTop('Палуба ' + n + ' · ' + esc(d.name), '#/plan') + nav + hull + nav + '<p class="note pad" style="margin-top:14px">Схема упрощённая. ' + esc(s.source) + '</p>';
   }
-  function plan(n) { var s = S(); if (!s) return '<p class="note pad">Схемы этого лайнера пока нет.</p>'; return n ? deck(s, +n) : overview(s); }
+  // ===== официальная схема MSC: картинка палубы, увеличение, подсветка каюты =====
+  function P() { return (window.APP_PLANS || {})[D().ship]; }
+  function real(s, n, find) {
+    var pl = P(), dp = pl && pl.decks[n], d = s.decks.filter(function (x) { return x.n === n; })[0];
+    if (!dp || !d) return deck(s, n);
+    var i = s.decks.indexOf(d), up = s.decks[i - 1], down = s.decks[i + 1];
+    var mine = cabinNo(), want = find || (dp.cabins[mine] ? mine : ''), box = want && dp.cabins[want];
+    var nav = '<div class="deck-nav">' + (down ? '<a href="#/plan/' + down.n + '">↓ палуба ' + down.n + '</a>' : '<span></span>') + '<a href="#/plan">все палубы</a>' + (up ? '<a href="#/plan/' + up.n + '">↑ палуба ' + up.n + '</a>' : '<span></span>') + '</div>';
+    var here = onDeck(s, n);
+    var mark = box ? '<span class="dp-mark" style="left:' + (box[0] * 100 - 1.5) + '%;top:' + (box[1] * 100 - 0.25) + '%;width:' + (box[2] * 100 + 3) + '%;height:' + (box[3] * 100 + 0.5) + '%"></span>' : '';
+    return planTop('Палуба ' + n + ' · ' + esc(d.name), '#/plan') + nav +
+      (box ? '<p class="intro dp-found">' + (want === mine ? 'Ваша каюта ' : 'Каюта ') + esc(want) + ' обведена оранжевым.</p>' : find ? '<p class="intro">Каюту ' + esc(find) + ' на схеме не нашла: смотрите номера по порядку.</p>' : '') +
+      (here.length ? '<div class="dp-chips">' + here.map(function (p) { return '<button type="button" data-dp="' + p.x + '" style="--c:' + CAT[p.cat][0] + '">' + esc(p.title) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="dp-tools"><span>Нос сверху, корма внизу</span><button type="button" data-zoom="-1" aria-label="Мельче">−</button><button type="button" data-zoom="1" aria-label="Крупнее">+</button></div>' +
+      '<div class="dp" id="dp"><div class="dp-in" style="aspect-ratio:' + dp.w + '/' + dp.h + '"><img src="' + dp.img + '" alt="Схема палубы ' + n + '">' + mark + '</div></div>' + nav +
+      '<p class="note pad" style="margin-top:14px">Официальная схема MSC Cruises (2024), до реконструкции 2027 года. На борту ориентируйтесь на указатели у лифтов.</p>';
+  }
+  var ZOOM = [1, 1.6, 2.4, 3.4], zi = 0;
+  function zoomTo(k) {
+    var box = document.getElementById('dp'); if (!box) return;
+    var inn = box.firstChild, rect = box.getBoundingClientRect(), cx = (box.scrollLeft + box.clientWidth / 2) / inn.offsetWidth, cy = (window.innerHeight / 2 - inn.getBoundingClientRect().top) / inn.offsetHeight;
+    zi = Math.max(0, Math.min(ZOOM.length - 1, k)); inn.style.width = ZOOM[zi] * 100 + '%';
+    box.scrollLeft = cx * inn.offsetWidth - box.clientWidth / 2;
+    window.scrollTo(0, window.scrollY + inn.getBoundingClientRect().top + cy * inn.offsetHeight - window.innerHeight / 2);
+    void rect;
+  }
+  function planAfter() {
+    zi = 0;
+    var m = document.querySelector('.dp-mark'); if (!m) return;
+    zoomTo(1);
+    setTimeout(function () { m.scrollIntoView({ block: 'center', inline: 'center' }); }, 50);
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var z = e.target.closest('[data-zoom]'); if (z) { zoomTo(zi + +z.getAttribute('data-zoom')); return; }
+    var c = e.target.closest('[data-dp]'); if (!c) return;
+    var inn = document.querySelector('.dp-in'); if (!inn) return;
+    var y = inn.getBoundingClientRect().top + window.scrollY + (+c.getAttribute('data-dp')) * inn.offsetHeight - window.innerHeight / 2;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  });
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'cab-find') return; e.preventDefault();
+    var v = e.target.querySelector('input').value.replace(/\D/g, ''), s = S(), c = v && window.Decks ? window.Decks.cabin(s, v) : null;
+    var out = document.getElementById('cab-out');
+    if (!c) { out.textContent = 'Такой каюты нет. Проверьте номер на круизной карте.'; return; }
+    location.hash = '#/plan/' + c.deck.n + '/' + c.n;
+  });
+  function plan(n, find) { var s = S(); if (!s) return '<p class="note pad">Схемы этого лайнера пока нет.</p>'; return n ? real(s, +n, find) : overview(s); }
 
   // ===== страница дня: содержимое гида прямо на ней =====
   function sec(k) { return k === 'see' ? 'see' : k === 'secret' ? 'secret' : 'eat'; }
@@ -115,5 +162,5 @@
     return group('Бассейны и отдых', ['rest']) + group('Развлечения', ['fun']) + group('Где поесть', ['eat']) + group('Бары', ['bar']);
   }
 
-  window.Explore = { tiles: tiles, photoLink: photoLink, maps: maps, legend: function (cfg) { flyCfg = cfg; return legend(cfg); }, plan: plan, guideBody: guideBody, seaBody: seaBody };
+  window.Explore = { planAfter: planAfter, tiles: tiles, photoLink: photoLink, maps: maps, legend: function (cfg) { flyCfg = cfg; return legend(cfg); }, plan: plan, guideBody: guideBody, seaBody: seaBody };
 })();

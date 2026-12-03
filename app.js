@@ -451,7 +451,7 @@
     else if (r === 'show') { html = HP.show(parts[1]); tab = 'help'; }
     else if (r === 'med') { html = HP.med(); tab = 'help'; }
     else if (r === 'maps') { var tp = todayPort(); html = EX.maps(tp && tp.id) + dlHtml(); tab = 'maps'; }
-    else if (r === 'plan') { html = EX.plan(parts[1]); tab = 'ship'; }
+    else if (r === 'plan') { html = EX.plan(parts[1], parts[2]); tab = 'ship'; }
     else if (r === 'near' && byId(parts[1])) { html = HP.near(parts[1]); tab = 'days'; }
     else if (r === 'map') { html = mapPage(parts[1], parts[2], parts[3]); tab = parts[3] === 'ship' || parts[3] === 'health' ? 'help' : 'maps'; }
     else if (r === 'ship' && OB) { html = OB.ship(); tab = 'ship'; }
@@ -466,6 +466,7 @@
     if (r === 'lost') geo();
     if (r === 'map') mapInit(parts[1], parts[2], parts[3], parts[4]);
     if (r === 'near') HP.nearInit(parts[1]);
+    if (r === 'plan' && parts[1]) EX.planAfter();
     if (document.getElementById('offl')) { dlInit(); offlineAsk('STATUS'); }
     tick();
   }
