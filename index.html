@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MSC Orchestra · НеобхоДима Тревел</title>
+<meta name="description" content="Офлайн-спутник круизной группы: время возвращения на борт, план дня, гиды по портам, «Я потерялся», контакты.">
+<meta name="theme-color" content="#042E61">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="preload" href="fonts-ui/Golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts-ui/Golos-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts-ui/fonts.css?v=57">
+<link rel="stylesheet" href="app.css?v=57">
+</head>
+<body>
+<main id="app" tabindex="-1"></main>
+<nav class="nav" aria-label="Разделы">
+  <a href="#/" data-tab="today" data-ico="clock">Сегодня</a>
+  <a href="#/days" data-tab="days" data-ico="calendar">Программа</a>
+  <a href="#/ship" data-tab="ship" data-ico="ship">Лайнер</a>
+  <a href="#/help" data-tab="help" class="sos" data-ico="sos">Помощь</a>
+</nav>
+<script src="lib/maplibre-gl.js"></script>
+<script src="lib/pmtiles.js"></script>
+<script src="lib/basemaps.js"></script>
+<script src="trips/orchestra-2026-12.js?v=57"></script>
+<script src="trips/select.js?v=57"></script>
+<script src="timecore.js?v=57"></script>
+<script src="tripdata.js?v=57"></script>
+<script src="maps.js?v=57"></script>
+<script src="icons.js?v=57"></script>
+<script src="walk.js?v=57"></script>
+<script src="map.js?v=57"></script>
+<script src="lines/msc.js?v=57"></script>
+<script src="ui.js?v=57"></script>
+<script src="onboard.js?v=57"></script>
+<script src="lines/msc-orchestra.js?v=57"></script>
+<script src="decks.js?v=57"></script>
+<script src="guide.js?v=57"></script>
+<script src="help.js?v=57"></script>
+<script src="app.js?v=57"></script>
+</body>
+</html>
