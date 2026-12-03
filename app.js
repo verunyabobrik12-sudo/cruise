@@ -128,14 +128,15 @@
     if (!p.phrase) return '';
     var ship = D.ship + ' — ' + city(p);
     return '<div class="phrase"><div class="nt">Фраза для водителя · ' + esc(p.phrase.lang) + '</div><div class="pl1">' + esc(p.phrase.local) + '</div><div class="ru">' + esc(p.phrase.ru) + '</div>' +
+      (p.phrase.say ? '<div class="read">Читается: ' + esc(p.phrase.say) + '</div>' : '') +
       (p.phrase.note ? '<div class="ru" style="margin-top:6px">' + esc(p.phrase.note) + '</div>' : '') +
-      '<button type="button" class="btn" data-show-phrase data-local="' + esc(p.phrase.local) + '" data-ru="' + esc(p.phrase.ru) + '" data-ship="' + esc(ship) + '">Показать водителю</button></div>';
+      '<button type="button" class="btn" data-show-phrase data-local="' + esc(p.phrase.local) + '" data-ru="' + esc(p.phrase.ru) + '" data-ship="' + esc(ship) + '" data-say="' + esc(p.phrase.say || '') + '">Показать водителю</button></div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-show-phrase]');
     if (b) {
       var o = document.createElement('div'); o.className = 'ov'; o.setAttribute('role', 'dialog');
-      o.innerHTML = '<div class="loc">' + esc(b.getAttribute('data-local')) + '</div><div class="ship">' + esc(b.getAttribute('data-ship')) + '</div><div class="ru">' + esc(b.getAttribute('data-ru')) + '</div><button type="button" class="btn" data-close-ov>Закрыть</button>';
+      o.innerHTML = '<div class="loc">' + esc(b.getAttribute('data-local')) + '</div><div class="ship">' + esc(b.getAttribute('data-ship')) + '</div><div class="ru">' + esc(b.getAttribute('data-ru')) + '</div>' + (b.getAttribute('data-say') ? '<div class="read">Читается: ' + esc(b.getAttribute('data-say')) + '</div>' : '') + '<button type="button" class="btn" data-close-ov>Закрыть</button>';
       document.body.appendChild(o); return;
     }
     if (e.target.closest && e.target.closest('[data-close-ov]')) { var ov = document.querySelector('.ov'); if (ov) ov.remove(); }

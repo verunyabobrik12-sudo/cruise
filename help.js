@@ -63,17 +63,22 @@
     el: ['Βοήθεια, παρακαλώ.', 'Δεν ξέρω τον δρόμο. Μπορείτε να με βοηθήσετε, παρακαλώ;', 'Καλέστε αυτόν τον αριθμό, παρακαλώ.', 'Μπορείτε να μου καλέσετε ένα ταξί, παρακαλώ;', 'Βάλτε το ταξίμετρο, παρακαλώ.', 'Μπορείτε να μου δείξετε στον χάρτη, παρακαλώ;', 'Μπορείτε να το γράψετε, παρακαλώ;', 'Χρειάζομαι γιατρό.', 'Καλέστε ασθενοφόρο, παρακαλώ.', 'Πού είναι το πιο κοντινό φαρμακείο;', 'Πού είναι η αστυνομία;', 'Μου έκλεψαν το διαβατήριο.', 'Πού είναι η τουαλέτα;', 'Πόσο κάνει αυτό;', 'Μπορώ να πληρώσω με κάρτα;'],
     it: ['Aiuto, per favore.', 'Non conosco la strada. Mi può aiutare, per favore?', 'Può chiamare questo numero, per favore?', 'Mi può chiamare un taxi, per favore?', 'Può accendere il tassametro, per favore?', 'Me lo può mostrare sulla mappa, per favore?', 'Lo può scrivere, per favore?', 'Ho bisogno di un medico.', 'Chiamate un’ambulanza, per favore.', 'Dov’è la farmacia più vicina?', 'Dov’è la polizia?', 'Mi hanno rubato il passaporto.', 'Dov’è il bagno?', 'Quanto costa?', 'Posso pagare con la carta?']
   };
-  function sayBtn(local, ru, extra) { return '<button type="button" class="say" data-show-phrase data-local="' + esc(local) + '" data-ru="' + esc(ru) + '" data-ship="' + esc(extra || '') + '"><span><b>' + esc(ru) + '</b><small>' + esc(local) + '</small></span>' + I('arrow', 18, 2) + '</button>'; }
+  var SAY = {
+    tr: ['Ярды́м эди́н, лю́тфен.', 'Йолу́ би́лмийорум. Бана́ ярды́м эде́р мисини́з, лю́тфен?', 'Лю́тфен бу нумарайы́ арайы́н.', 'Бана́ бир такси́ чаыры́р мысыны́з, лю́тфен?', 'Таксиметрейи́ ача́р мысыны́з, лю́тфен?', 'Харитада́ гёстери́р мисини́з, лю́тфен?', 'Буну́ яза́р мысыны́з, лю́тфен?', 'Доктора́ ихтияджы́м вар.', 'Лю́тфен амбула́нс чаыры́н.', 'Эн якы́н эджзане́ не́реде?', 'Поли́с караколу́ не́реде?', 'Пасапорту́м чалынды́.', 'Туале́т не́реде?', 'Бу не када́р?', 'Картла́ ёдейебили́р мийи́м?'],
+    el: ['Вои́тхья, паракало́.', 'Дэн ксэ́ро тон дро́мо. Бори́те на мэ воитхи́сэте, паракало́?', 'Калэ́стэ афто́н тон аритхмо́, паракало́.', 'Бори́те на му калэ́сэте э́на такси́, паракало́?', 'Ва́лтэ то такси́метро, паракало́.', 'Бори́те на му ди́ксэте стон ха́рти, паракало́?', 'Бори́те на то гра́псэте, паракало́?', 'Хрия́зомэ ятро́.', 'Калэ́стэ астхэнофо́ро, паракало́.', 'Пу и́нэ то пьо кондино́ фармаки́о?', 'Пу и́нэ и астиноми́а?', 'Му э́клепсан то дьявати́рио.', 'Пу и́нэ и туалэ́та?', 'По́со ка́ни афто́?', 'Боро́ на плиро́со мэ ка́рта?'],
+    it: ['Аю́то, пэр фаво́рэ.', 'Нон коно́ско ла стра́да. Ми пуо́ аюта́рэ, пэр фаво́рэ?', 'Пуо́ кьяма́рэ куэ́сто ну́мэро, пэр фаво́рэ?', 'Ми пуо́ кьяма́рэ ун такси́, пэр фаво́рэ?', 'Пуо́ аччэ́ндэрэ иль тасса́метро, пэр фаво́рэ?', 'Мэ ло пуо́ мостра́рэ су́лла ма́ппа, пэр фаво́рэ?', 'Ло пуо́ скри́вэрэ, пэр фаво́рэ?', 'О бизо́ньо ди ун мэ́дико.', 'Кьяма́тэ унамбула́нца, пэр фаво́рэ.', 'Довэ́ ла фармачи́я пью вичи́на?', 'Довэ́ ла полици́я?', 'Ми а́нно руба́то иль пассапо́рто.', 'Довэ́ иль ба́ньо?', 'Куа́нто ко́ста?', 'По́ссо пага́рэ кон ла ка́рта?']
+  };
+  function sayBtn(local, ru, extra, read) { return '<button type="button" class="say" data-show-phrase data-local="' + esc(local) + '" data-ru="' + esc(ru) + '" data-ship="' + esc(extra || '') + '" data-say="' + esc(read || '') + '"><span><b>' + esc(ru) + '</b><small>' + esc(local) + '</small>' + (read ? '<small class="read">' + esc(read) + '</small>' : '') + '</span>' + I('arrow', 18, 2) + '</button>'; }
   function langOf(p) { return p && { 'Турция': 'tr', 'Греция': 'el', 'Италия': 'it' }[p.country]; }
   function show(lang) {
     if (!TX[lang]) lang = 'tr';
     var c = D().contacts, rides = [], seen = {};
     D().ports.forEach(function (p) { if (p.phrase && langOf(p) === lang && !seen[p.phrase.local]) { seen[p.phrase.local] = 1; rides.push(p.phrase); } });
     return top('Показать местному', '#/help') +
-      '<p class="intro">Нажмите на фразу — она откроется на весь экран.</p>' +
+      '<p class="intro">Нажмите на фразу — она откроется на весь экран. Можно показать или прочитать вслух по-русски, значок ударения над гласной.</p>' +
       '<nav class="pills">' + Object.keys(LANGS).map(function (k) { return '<a class="' + (k === lang ? 'on' : '') + '" href="#/show/' + k + '">' + LANGS[k] + '</a>'; }).join('') + '</nav>' +
-      (rides.length ? '<div class="lbl">Водителю</div><div class="says">' + rides.map(function (r) { return sayBtn(r.local, r.ru, D().ship); }).join('') + '</div>' : '') +
-      '<div class="lbl">Любому прохожему</div><div class="says">' + TX[lang].map(function (t, i) { return sayBtn(t, RU[i], i === 2 ? tel(c.guidePhone) : ''); }).join('') + '</div>';
+      (rides.length ? '<div class="lbl">Водителю</div><div class="says">' + rides.map(function (r) { return sayBtn(r.local, r.ru, D().ship, r.say); }).join('') + '</div>' : '') +
+      '<div class="lbl">Любому прохожему</div><div class="says">' + TX[lang].map(function (t, i) { return sayBtn(t, RU[i], i === 2 ? tel(c.guidePhone) : '', SAY[lang][i]); }).join('') + '</div>';
   }
 
   // ===== карточка для врача =====

@@ -536,3 +536,8 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 .room.mine{display:block;border:0;background:var(--orange);color:#042E61}.room.mine small{color:#042E61}
 @media (prefers-color-scheme:dark){.hull{border-color:#9CC3FF}}
 .ov.med b i{display:block;font-style:normal}
+
+/* русская транскрипция */
+.say small.read{color:var(--brown);font-size:14px;margin-top:2px}
+.phrase .read{margin-top:8px;font-size:15px;line-height:1.5;color:#2B1C05}
+.ov .read{font-size:19px;line-height:1.55;color:#8A4B00;border-top:1px solid #EADFCC;padding-top:14px}
