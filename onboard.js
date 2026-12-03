@@ -15,36 +15,36 @@
   function pattern(p) { return '<span class="sig-p" aria-hidden="true">' + p.split('').map(function (c) { return '<i class="' + (c === 'l' ? 'l' : 's') + '"></i>'; }).join('') + '</span>'; }
   function rows(list) { return '<div class="card ob-rows">' + list.map(function (r) { return '<div class="ob-r"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>'; }
 
+  function where(v) { var S = (window.APP_SHIPS || {})[D().ship], c = v && S && window.Decks ? window.Decks.cabin(S, v) : null; return c ? 'Палуба ' + c.deck.n + ', ' + { fore: 'нос', mid: 'середина', aft: 'корма' }[c.zone] + ', ' + c.side : ''; }
   function myCard() {
     var my = load('my');
-    return '<section class="ob-my" id="ob-my"><div class="ob-h"><h2>Моя каюта</h2><span>хранится только в этом телефоне</span></div>' +
+    return '<section class="ob-my" id="ob-my"><div class="ob-h"><h2>Моя каюта</h2><span id="ob-where">' + esc(where(my.cabin) || 'хранится только в этом телефоне') + '</span></div>' +
       MY.map(function (f) {
         return '<label class="ob-f"><span>' + f[1] + '</span><input type="' + f[3] + '" data-my="' + f[0] + '" value="' + esc(my[f[0]] || '') + '" placeholder="' + esc(f[2]) + '" autocomplete="off"></label>';
       }).join('') + '</section>';
   }
 
+  function fold(id, title, body, open) { return '<details class="fold" id="ob-' + id + '"' + (open ? ' open' : '') + '><summary>' + title + '</summary><div>' + body + '</div></details>'; }
   function ship() {
     var L = line(); if (!L) return '<p class="note pad">Нет данных о круизной линии.</p>';
-    var jumps = [['my', 'Моя каюта'], ['sig', 'Тревога'], ['emb', 'Первый день'], ['money', 'Оплата'], ['rules', 'Правила'], ['app', 'Приложение']];
-    var h = '<div class="top2"><div><div class="kick">' + esc(D().ship) + '</div><h1>Лайнер</h1></div></div>' +
-      '';
-    if (window.Decks && window.Decks.has()) h += window.Explore.photoLink('#/plan', 'img/orchestra/ship-sea.jpg', 'Схема палуб', 'что на каждой палубе и где ваша каюта') + window.Explore.photoLink('#/decks', 'img/orchestra/borghese.jpg', 'Рестораны, бары, бассейны', 'фото и путь от каюты');
-    h += '<div class="quick q3 small">' + jumps.map(function (j) { return '<a href="#/ship" data-jump="ob-' + j[0] + '"><b>' + esc(j[1]) + '</b></a>'; }).join('') + '</div>';
+    var S = (window.APP_SHIPS || {})[D().ship], h = '';
+    h += '<div class="hero sec ship"><img src="' + (S ? S.cover : 'img/orchestra/ship-sea.jpg') + '" alt=""><div class="hero-txt"><div class="d">Ваш лайнер</div><h1>' + esc(D().ship) + '</h1></div></div>';
     h += myCard();
-
-    h += '<h2 class="ob-t" id="ob-sig">Сигналы тревоги</h2><p class="ob-lead">Объявления на борту идут не на русском. Запомните гудки.</p>';
-    h += L.signals.map(function (s) {
+    if (S) {
+      var T = [['#/plan', 'ship-sea', 'Схема палуб'], ['#/decks/eat', 'borghese', 'Рестораны'], ['#/decks/bar', 'savannah', 'Бары'], ['#/decks/rest', 'pool-1', 'Бассейны и спа'], ['#/decks/fun', 'theatre', 'Театр и развлечения'], ['#/decks/help', 'reception', 'Ресепшен и медцентр']];
+      h += '<div class="ptiles">' + T.map(function (t) { return '<a href="' + t[0] + '"><img src="img/orchestra/' + t[1] + '.jpg" alt="" loading="lazy"><b>' + t[2] + '</b></a>'; }).join('') + '</div>';
+    }
+    h += '<h2 class="ob-t">Важно знать</h2>';
+    var sig = L.signals.map(function (s) {
       return '<section class="sig' + (s.act ? ' act' : '') + '"><div class="sig-top">' + pattern(s.pattern) + '<div><b>' + esc(s.title) + '</b><small>' + esc(s.sub) + '</small></div></div>' +
         (s.act ? '<ol>' + s.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<p class="sig-calm">' + esc(s.steps[0]) + '</p>' + s.steps.slice(1).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('')) +
         (s.note ? '<p class="sig-n">' + esc(s.note) + '</p>' : '') + '</section>';
-    }).join('');
-    h += '<div class="g-tip" style="margin:10px 14px 0">' + I('info', 22, 1.8) + '<span>' + esc(L.muster) + '</span></div>';
-
-    h += '<h2 class="ob-t" id="ob-emb">Первый день на борту</h2><ol class="steps2 ob-steps">' + L.embark.map(function (x, i) {
-      return '<li><span class="n">' + (i + 1) + '</span><span><b>' + esc(x[0]) + '.</b> ' + esc(x[1]) + '</span></li>'; }).join('') + '</ol>';
-    h += '<h2 class="ob-t" id="ob-money">Круизная карта и оплата</h2>' + rows(L.money);
-    h += '<h2 class="ob-t" id="ob-rules">Правила, о которых часто не знают</h2>' + rows(L.rules);
-    h += '<h2 class="ob-t" id="ob-app">Приложение ' + esc(L.app.name) + '</h2><section class="box" style="margin-top:0">' + L.app.lines.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</section>';
+    }).join('') + '<div class="g-tip">' + I('info', 22, 1.8) + '<span>' + esc(L.muster) + '</span></div>';
+    h += '<div class="folds">' + fold('sig', 'Сигналы тревоги', sig) +
+      fold('emb', 'Первый день на борту', '<ol class="steps2 ob-steps">' + L.embark.map(function (x, i) { return '<li><span class="n">' + (i + 1) + '</span><span><b>' + esc(x[0]) + '.</b> ' + esc(x[1]) + '</span></li>'; }).join('') + '</ol>') +
+      fold('money', 'Круизная карта и оплата', rows(L.money)) +
+      fold('rules', 'Правила на борту', rows(L.rules)) +
+      fold('app', 'Приложение ' + esc(L.app.name), L.app.lines.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('')) + '</div>';
     h += '<a class="cta" href="#/prep">' + I('check', 24, 2) + '<span><b>Перед выездом</b><small>что взять и что сделать дома</small></span>' + I('arrow', 20, 2) + '</a>';
     h += '<p class="note pad" style="margin-top:18px">' + esc(L.source) + '</p>';
     return h;
@@ -77,7 +77,7 @@
 
   document.addEventListener('input', function (e) {
     var f = e.target.getAttribute && e.target.getAttribute('data-my');
-    if (f) { var my = load('my'); my[f] = e.target.value.trim(); save('my', my); }
+    if (f) { var my = load('my'); my[f] = e.target.value.trim(); save('my', my); var w = document.getElementById('ob-where'); if (w && f === 'cabin') w.textContent = where(my.cabin) || 'хранится только в этом телефоне'; }
   });
   document.addEventListener('change', function (e) {
     var f = e.target.getAttribute && e.target.getAttribute('data-prep');

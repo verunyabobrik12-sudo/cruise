@@ -107,10 +107,10 @@
   function show(p) { return String(p).replace(/^\+375(\d{2})(\d{3})(\d{2})(\d{2})$/, '+375 $1 $2-$3-$4').replace(/^\+34(\d{3})(\d{3})(\d{3})$/, '+34 $1 $2 $3').replace(/^\+33(\d)(\d{2})(\d{2})(\d{2})(\d{2})$/, '+33 $1 $2 $3 $4 $5').replace(/^\+39(0\d)(\d+)$/, '+39 $1 $2').replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, '+90 $1 $2 $3 $4').replace(/^\+30(\d{4})(\d{6})$/, '+30 $1 $2'); }
   function line(name, phone, ico, main) {
     var ic = '<span class="ci' + (main ? ' main' : '') + '">' + I(ico, 22, 1.8) + '</span>';
-    return phone ? '<a href="tel:' + tel(phone) + '">' + ic + '<span class="t"><b>' + esc(name) + '</b><small>' + esc(show(phone)) + '</small></span>' + I('arrow', 18, 2) + '</a>'
+    return phone ? '<a href="tel:' + tel(phone) + '">' + ic + '<span class="t"><b>' + esc(name) + '</b><small>' + (main && D.contacts.guideName ? esc(D.contacts.guideName) + ' · ' : '') + esc(show(phone)) + '</small></span>' + I('arrow', 18, 2) + '</a>'
       : '<div class="off">' + ic + '<span class="t"><b>' + esc(name) + '</b><small>номер появится в день выезда</small></span></div>';
   }
-  function guideLabel(c) { return c.guideRole === '' ? c.guideName : c.guideName + ', ' + (c.guideRole || 'сопровождающая'); }
+  function guideLabel(c) { return 'Позвонить ' + (c.guideRole === 'сопровождающий' ? 'сопровождающему' : 'сопровождающей'); }
   function callGuide() { var c = D.contacts; return '<div class="cl">' + line(guideLabel(c), c.guidePhone, 'phone', true) + (tel(c.office.phone) !== tel(c.guidePhone) ? line(c.office.name, c.office.phone, 'phone') : '') + '</div>'; }
   function contactsHtml() {
     var c = D.contacts;
@@ -207,7 +207,7 @@
       '<div class="hero-txt"><div class="d">' + esc(dayLine(t)) + '</div><h1>' + esc(city(t)) + '</h1><div class="t">' + esc(t.tag) + '</div></div></div>';
     h += tk + changeNote(t);
     var lang = langFor(t), acts = [];
-    if (t.kind === 'sea') acts = [['#/plan', 'ship', 'Схема палуб'], ['#/decks', 'eat', 'Рестораны и бары'], ['#/ship', 'info', 'О лайнере']];
+    if (t.kind === 'sea') acts = [['#/plan', 'ship', 'Схема палуб'], ['#/decks/eat', 'eat', 'Рестораны'], ['#/decks/rest', 'star', 'Бассейны']];
     else {
       if (window.APP_MAPS[t.id]) acts.push(['#/map/' + t.id, 'map', 'Карта города']);
       acts.push(['#/port/' + t.id, 'see', 'Что посмотреть'], ['#/show/' + lang, 'chat', 'Фразы']);
@@ -292,7 +292,7 @@
     h += changeNote(p);
     if (s && todayPort() === p) h += '<div class="acts2"><a class="sbtn" href="#/" style="grid-column:1/-1">' + I('clock', 20, 1.8) + 'Сегодня: таймер возвращения</a></div>';
     var acts = [];
-    if (p.kind === 'sea') acts = [['#/plan', 'ship', 'Схема палуб'], ['#/decks', 'eat', 'Рестораны и бары'], ['#/ship', 'info', 'О лайнере']];
+    if (p.kind === 'sea') acts = [['#/plan', 'ship', 'Схема палуб'], ['#/decks/eat', 'eat', 'Рестораны'], ['#/decks/rest', 'star', 'Бассейны']];
     else if (window.APP_MAPS[p.id]) {
       acts.push(['#/map/' + p.id, 'map', 'Карта']);
       if (HP.hasNear(p)) acts.push(['#/near/' + p.id, 'pin', 'Рядом со мной']);
@@ -456,7 +456,7 @@
     else if (r === 'map') { html = mapPage(parts[1], parts[2], parts[3]); tab = parts[3] === 'ship' || parts[3] === 'health' ? 'help' : 'maps'; }
     else if (r === 'ship' && OB) { html = OB.ship(); tab = 'ship'; }
     else if (r === 'prep' && OB) { html = OB.prep(); }
-    else if (r === 'decks' && window.Decks) { html = window.Decks.page(); tab = 'ship'; }
+    else if (r === 'decks' && window.Decks) { html = window.Decks.page(parts[1]); tab = 'ship'; }
     else if (r === 'city') { html = '<p class="note pad" style="padding-top:20px">Загружаю гид…</p>'; tab = 'days'; }
     else html = today();
     app.innerHTML = html; window.scrollTo(0, 0); setNav(tab);

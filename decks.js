@@ -48,10 +48,11 @@
     return result(S, v) + '<div class="dk-tabs" role="tablist">' + CATS.map(function (k) { return '<button type="button" role="tab" data-cat="' + k[0] + '" class="' + (k[0] === cat ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>' +
       list.map(function (p) { return card(S, p, c); }).join('');
   }
-  function page() {
+  function page(c) {
+    if (c && CATS.some(function (k) { return k[0] === c; })) cat = c;
     var S = data(); if (!S) return '<p class="note pad">Схемы этого лайнера пока нет.</p>';
     var v = my().cabin || '';
-    return '<div class="dk-hero"><img src="' + S.cover + '" alt=""><a class="rb" href="#/ship" aria-label="Назад">' + I('back', 22, 2) + '</a><div><span>' + esc(root.APP_DATA.ship) + '</span><h1>Где что на лайнере</h1></div></div>' +
+    return '<div class="dk-hero"><img src="' + S.cover + '" alt=""><a class="rb" href="#/ship" aria-label="Назад">' + I('back', 22, 2) + '</a><div><span>' + esc(root.APP_DATA.ship) + '</span><h1>' + { eat: 'Рестораны', bar: 'Бары', rest: 'Бассейны и спа', fun: 'Развлечения', help: 'Помощь на борту' }[cat] + '</h1></div></div>' +
       '<label class="dk-in"><span>Моя каюта</span><input id="dk-cab" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="номер" value="' + esc(v) + '"></label>' +
       '<a class="cta" href="#/plan">' + I('ship', 24, 1.8) + '<span><b>Схема палуб</b><small>что на каждой палубе</small></span>' + I('arrow', 20, 2) + '</a><div id="dk-body">' + body(S, v) + '</div><p class="note pad" style="margin-top:14px">' + esc(S.source) + ' Номер каюты хранится только в этом телефоне.</p>';
   }
@@ -65,7 +66,7 @@
     root.document.addEventListener('click', function (e) {
       var t = e.target.closest && e.target.closest('[data-cat]'); if (!t) return;
       cat = t.getAttribute('data-cat'); var f = root.document.getElementById('dk-cab');
-      root.document.getElementById('dk-body').innerHTML = body(data(), f.value.trim());
+      root.document.getElementById('dk-body').innerHTML = body(data(), f.value.trim()); var hh = root.document.querySelector('.dk-hero h1'); if (hh) hh.textContent = t.textContent;
     });
   }
   var api = { page: page, cabin: cabin, way: way, has: function () { return !!data(); } };

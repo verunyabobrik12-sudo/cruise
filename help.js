@@ -14,7 +14,7 @@
   }
   function link(href, ico, title, sub) { return '<a class="cta" href="' + href + '">' + I(ico, 24, 1.8) + '<span><b>' + title + '</b><small>' + sub + '</small></span>' + I('arrow', 20, 2) + '</a>'; }
   function guideWho() { var c = D().contacts; return c.guideRole === 'сопровождающий' ? { dat: 'сопровождающему', nom: 'сопровождающий' } : { dat: 'сопровождающей', nom: 'сопровождающая' }; }
-  function callBtn() { var c = D().contacts; return '<a class="btn call" href="tel:' + tel(c.guidePhone) + '">' + I('phone', 20, 2) + 'Позвонить: ' + esc(c.guideName) + '</a>'; }
+  function callBtn() { var c = D().contacts; return '<a class="btn call" href="tel:' + tel(c.guidePhone) + '">' + I('phone', 20, 2) + 'Позвонить ' + (c.guideRole === 'сопровождающий' ? 'сопровождающему' : 'сопровождающей') + '</a>'; }
 
   // ===== ситуации =====
   var CASES = [
