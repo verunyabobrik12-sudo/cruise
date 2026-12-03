@@ -674,3 +674,21 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 .dl-g .dl-t:first-of-type{border-radius:16px 16px 0 0;border-top:0}.dl-g .dl-t:last-child{border-radius:0 0 16px 16px}
 .dl-t b{font-size:15px;color:var(--navy)}.dl-t span{font-size:15px}.dl-t small{font-size:13px;color:var(--mute)}
 .dl-t[hidden],.dl-g[hidden]{display:none}
+.ob-src{margin:4px 0 6px;font-size:13px;line-height:1.4;color:rgba(255,255,255,.75)}
+
+.ob-src a{color:#F59F43;font-weight:600;text-decoration:none;white-space:nowrap}
+.cd-h{margin:20px 16px 8px;font-size:18px}
+.cd-n{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;margin-right:6px;border-radius:50%;background:#F59F43;color:#042E61;font-style:normal;font-size:12px;font-weight:700;vertical-align:1px}
+.cd-card{margin:0 16px;border-radius:14px;overflow:hidden;background:#fff;color:#111;box-shadow:0 8px 24px rgba(4,46,97,.18),0 0 0 1px #d9d4ca;font-family:Arial,Helvetica,sans-serif}
+.cd-top{padding:8px 12px;background:linear-gradient(90deg,#8e8e86,#bdbdb4);color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em}
+.cd-body{position:relative;display:grid;grid-template-columns:1fr 1.25fr;gap:8px;padding:10px 12px 12px;font-size:11px;line-height:1.35}
+.cd-bar{height:16px;margin-bottom:6px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 6px)}
+.cd-l b,.cd-r b{display:block;font-size:12.5px}.cd-l span,.cd-r span{display:block;margin-top:6px}.cd-r small{display:block;color:#555}
+.cd-as{display:flex;align-items:center;gap:4px;grid-column:1}.cd-as b{font-size:20px}.cd-as small{font-size:8px;line-height:1.1;color:#555}
+.cd-list{list-style:none;margin:10px 16px 0;padding:0}
+.cd-list li{display:flex;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.cd-list li:first-child{border-top:0}
+.cd-list .cd-n{margin-top:1px}.cd-list span{display:grid;gap:2px}.cd-list b{font-size:15px}.cd-list small{font-size:13.5px;color:var(--mute)}
+.cd-form{margin:0 16px;padding:12px;border-radius:12px;background:#fff;color:#111;box-shadow:0 0 0 1px #d9d4ca;font-family:Arial,Helvetica,sans-serif;font-size:12px}
+.cd-ft{margin-bottom:6px;font-weight:700;letter-spacing:.06em}
+.cd-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #eee}.cd-row span{flex:1;color:#555}.cd-row b{text-align:right}
+.cd-more span{flex:none;margin-right:10px}

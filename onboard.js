@@ -10,7 +10,7 @@
   function load(k) { try { return JSON.parse(localStorage.getItem(key(k)) || '{}') || {}; } catch (e) { return {}; } }
   function save(k, v) { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch (e) {} }
 
-  var MY = [['cabin', 'Каюта', 'например, 9200', 'text'], ['booking', 'Номер брони', 'из билета MSC', 'text'], ['muster', 'Место сбора', 'на инструктаже', 'text'], ['dinner', 'Ужин', 'смена, время, стол', 'text']];
+  var MY = [['cabin', 'Каюта', 'Cabin', 'text'], ['booking', 'Номер брони', 'Booking number', 'text'], ['muster', 'Место сбора', 'Assembly Station', 'text'], ['dinner', 'Ужин', 'Seating и Table', 'text']];
 
   function pattern(p) { return '<span class="sig-p" aria-hidden="true">' + p.split('').map(function (c) { return '<i class="' + (c === 'l' ? 'l' : 's') + '"></i>'; }).join('') + '</span>'; }
   function rows(list) { return '<div class="card ob-rows">' + list.map(function (r) { return '<div class="ob-r"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>'; }
@@ -18,7 +18,7 @@
   function where(v) { var S = (window.APP_SHIPS || {})[D().ship], c = v && S && window.Decks ? window.Decks.cabin(S, v) : null; return c ? 'Палуба ' + c.deck.n + ', ' + { fore: 'нос', mid: 'середина', aft: 'корма' }[c.zone] + ', ' + c.side : ''; }
   function myCard() {
     var my = load('my');
-    return '<section class="ob-my" id="ob-my"><div class="ob-h"><h2>Моя каюта</h2><span id="ob-where">' + esc(where(my.cabin) || 'хранится только в этом телефоне') + '</span></div>' +
+    return '<section class="ob-my" id="ob-my"><div class="ob-h"><h2>Моя каюта</h2><span id="ob-where">' + esc(where(my.cabin) || 'хранится только в этом телефоне') + '</span></div><p class="ob-src">Каюта, бронь и место сбора — на первой странице круизного билета MSC (Embarkation Form). Ужин — на круизной карте, её выдадут на борту. <a href="#/card">Где что написано →</a></p>' +
       MY.map(function (f) {
         return '<label class="ob-f"><span>' + f[1] + '</span><input type="' + f[3] + '" data-my="' + f[0] + '" value="' + esc(my[f[0]] || '') + '" placeholder="' + esc(f[2]) + '" autocomplete="off"></label>';
       }).join('') + '</section>';
@@ -32,7 +32,7 @@
     h += myCard();
     if (S) {
       var T = [['#/plan', 'ship-sea', 'Схема палуб'], ['#/decks/eat', 'borghese', 'Рестораны'], ['#/decks/bar', 'savannah', 'Бары'], ['#/decks/rest', 'pool-1', 'Бассейны и спа'], ['#/decks/fun', 'theatre', 'Театр и развлечения'], ['#/decks/help', 'reception', 'Ресепшен и медцентр']];
-      h += '<div class="two-cta"><a href="#/mine"><b>Мой план</b><small>Шоу, ужин, спа по дням</small></a><a href="#/spend"><b>Мои расходы</b><small>Сверить счёт каюты</small></a><a class="wide" href="#/daily"><b>Программа дня MSC по-русски</b><small>Словарь: all aboard, gala night, 2nd sitting…</small></a></div>';
+      h += '<div class="two-cta"><a href="#/mine"><b>Мой план</b><small>Шоу, ужин, спа по дням</small></a><a href="#/spend"><b>Мои расходы</b><small>Сверить счёт каюты</small></a><a href="#/card"><b>Круизная карта</b><small>Где что написано</small></a><a href="#/daily"><b>Программа дня</b><small>Словарь английских слов</small></a></div>';
       h += '<div class="ptiles">' + T.map(function (t) { return '<a href="' + t[0] + '"><img src="img/orchestra/' + t[1] + '.jpg" alt="" loading="lazy"><b>' + t[2] + '</b></a>'; }).join('') + '</div>';
     }
     h += '<h2 class="ob-t">Важно знать</h2>';

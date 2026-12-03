@@ -394,7 +394,7 @@
     var tabs = !go && cfgs.length > 1 ? '<div class="tabs">' + cfgs.map(function (c, i) { return '<a class="' + (i === idx ? 'on' : '') + '" href="#/map/' + id + '/' + i + '">' + esc(c.label) + '</a>'; }).join('') + '</div>' : '';
     var back = mode === 'ship' ? '#/lost' : mode === 'to' ? '#/near/' + id : mode === 'health' ? '#/help/ill' : '#/maps';
     var title = mode === 'ship' ? ((cfgs[idx] || {}).to ? 'Дорога в отель' : 'Дорога на лайнер') : mode === 'to' ? 'Дорога пешком' : mode === 'health' ? 'Аптеки и врачи' : 'Карта';
-    return '<div class="top2"><a class="rb" href="' + back + '" aria-label="Назад">' + I('back', 22, 2) + '</a><div><div class="kick">' + esc(city(p)) + '</div><h1>' + title + '</h1></div></div>' + tabs + '<div id="map"' + (go ? '' : ' class="with-list"') + '></div><p class="note mapnote">Синяя точка — вы: нужен GPS, интернет не нужен.</p>' + (go || mode === 'health' ? '' : EX.legend(cfgs[idx]));
+    return '<div class="top2"><a class="rb" href="' + back + '" aria-label="Назад">' + I('back', 22, 2) + '</a><div><div class="kick">' + esc(city(p)) + '</div><h1>' + title + '</h1></div></div>' + tabs + '<div id="map"' + (go ? '' : ' class="with-list"') + '></div><p class="note mapnote">' + (!mode && (cfgs[idx] || {}).routeNote ? esc(cfgs[idx].routeNote) + ' ' : '') + 'Синяя точка — вы: нужен GPS, интернет не нужен.</p>' + (go || mode === 'health' ? '' : EX.legend(cfgs[idx]));
   }
   function mapInit(id, idx, mode, place) {
     var cfgs = window.APP_MAPS[id]; if (!cfgs) return;
@@ -476,6 +476,7 @@
     else if (r === 'mine' && MI) { html = MI.minePage(); tab = 'ship'; }
     else if (r === 'spend' && MI) { html = MI.spendPage(); tab = 'ship'; }
     else if (r === 'daily' && window.Daily) { html = window.Daily.page(); tab = 'ship'; }
+    else if (r === 'card' && window.Daily) { html = window.Daily.card(); tab = 'ship'; }
     else if (r === 'decks' && window.Decks) { html = window.Decks.page(parts[1]); tab = 'ship'; }
     else if (r === 'city' || r === 'story') { html = '<p class="note pad" style="padding-top:20px">Загружаю гид…</p>'; tab = 'days'; }
     else html = today();
