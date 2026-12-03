@@ -32,7 +32,7 @@
     h += myCard();
     if (S) {
       var T = [['#/plan', 'ship-sea', 'Схема палуб'], ['#/decks/eat', 'borghese', 'Рестораны'], ['#/decks/bar', 'savannah', 'Бары'], ['#/decks/rest', 'pool-1', 'Бассейны и спа'], ['#/decks/fun', 'theatre', 'Театр и развлечения'], ['#/decks/help', 'reception', 'Ресепшен и медцентр']];
-      h += '<div class="two-cta"><a href="#/mine"><b>Мой план</b><small>Шоу, ужин, спа по дням</small></a><a href="#/spend"><b>Мои расходы</b><small>Сверить счёт каюты</small></a></div>';
+      h += '<div class="two-cta"><a href="#/mine"><b>Мой план</b><small>Шоу, ужин, спа по дням</small></a><a href="#/spend"><b>Мои расходы</b><small>Сверить счёт каюты</small></a><a class="wide" href="#/daily"><b>Программа дня MSC по-русски</b><small>Словарь: all aboard, gala night, 2nd sitting…</small></a></div>';
       h += '<div class="ptiles">' + T.map(function (t) { return '<a href="' + t[0] + '"><img src="img/orchestra/' + t[1] + '.jpg" alt="" loading="lazy"><b>' + t[2] + '</b></a>'; }).join('') + '</div>';
     }
     h += '<h2 class="ob-t">Важно знать</h2>';

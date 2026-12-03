@@ -23,7 +23,7 @@
     var meta = [p.time, p.walk, p.price].filter(Boolean).map(esc).join(' · ');
     return '<article class="pc" id="pl-' + p.id + '">' + (p.photo ? '<div class="pc-ph">' + img(g, p.photo) + (p.n ? '<i>' + p.n + '</i>' : '') + '</div>' : '') +
       '<div class="pc-in"><b>' + esc(p.title) + '</b><small>' + esc(p.local) + '</small>' + (meta ? '<div class="meta">' + meta + '</div>' : '') + '<p>' + esc(p.text) + '</p>' +
-      (window.Stories && window.Stories.has(g.id, p.id) ? '<a class="st-btn" href="#/story/' + g.id + '/' + p.id + '"><i>✦</i><span><b>Истории и легенды</b><small>' + esc(window.APP_STORIES[g.id][p.id].hook) + '</small></span></a>' : '') + '<div class="acts">' + (p.lat ? '<a class="mini" href="#/map/' + (g.id === 'istanbul' ? 'istanbul' : g.id) + '/0/to/' + p.id + '">Дорога пешком</a><a class="mini" href="#/map/' + g.id + '">На карте</a>' : '') + '</div></div></article>';
+      (window.Stories && window.Stories.has(g.id, p.id) ? '<a class="st-btn" href="#/story/' + g.id + '/' + p.id + '"><i>✦</i><span><b>Истории и легенды</b><small>Легенды и факты о месте</small></span></a>' : '') + '<div class="acts">' + (p.lat ? '<a class="mini" href="#/map/' + (g.id === 'istanbul' ? 'istanbul' : g.id) + '/0/to/' + p.id + '">Дорога пешком</a><a class="mini" href="#/map/' + g.id + '">На карте</a>' : '') + '</div></div></article>';
   }
   // Фото для шапки раздела
   function secPhoto(g, id) {

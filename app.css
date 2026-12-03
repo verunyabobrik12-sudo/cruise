@@ -651,3 +651,26 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 .st-legend span{background:#FDE9D2;color:#8A4A06}.st-fact span{background:#E3EAF4;color:#042E61}.st-find span{background:#DDEDEC;color:#0E4A4E}
 .st-find{background:#F2F8F7}
 @media (prefers-color-scheme:dark){.st-find{background:var(--card)}}
+
+.pc-in .st-btn{display:flex;box-sizing:border-box;width:100%;min-height:56px;margin:4px 0 10px;align-items:center}
+.pc-in .st-btn small{display:block;-webkit-line-clamp:unset;overflow:visible}
+.pc-in .acts{margin-top:0}
+
+.mp-add{display:block;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.mp-lbl{font-size:15px;font-weight:600;margin-bottom:8px}
+.mp-pre{flex-wrap:wrap;overflow:visible;margin:0 0 10px}.mp-pre span{width:100%;font-size:13px;color:var(--mute)}
+.mp-pre button.on{background:var(--navy);color:#fff}
+.mp-row{display:grid;grid-template-columns:110px 1fr;gap:8px}
+.mp-row label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.mp-row input{min-width:0;min-height:46px;padding:0 10px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line);font:inherit;font-size:16px;color:var(--ink)}
+.mp-add .mp-go{font-size:16px;width:100%;min-height:46px;margin-top:10px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+
+.two-cta a.wide{grid-column:1/-1}
+.mp-dict{display:block;margin-top:6px;font-size:13px;color:var(--navy);text-decoration:none;font-weight:500}
+.dl-find{margin:12px 16px 0}
+.dl-find input{width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;border:0;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);font:inherit;font-size:16px;color:var(--ink)}
+.dl-g{margin:18px 16px 0}.dl-g h2{margin:0 0 8px;font-size:17px}
+.dl-t{display:grid;gap:2px;padding:12px 14px;border-top:1px solid var(--line);background:var(--card)}
+.dl-g .dl-t:first-of-type{border-radius:16px 16px 0 0;border-top:0}.dl-g .dl-t:last-child{border-radius:0 0 16px 16px}
+.dl-t b{font-size:15px;color:var(--navy)}.dl-t span{font-size:15px}.dl-t small{font-size:13px;color:var(--mute)}
+.dl-t[hidden],.dl-g[hidden]{display:none}

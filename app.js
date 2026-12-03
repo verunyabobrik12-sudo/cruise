@@ -475,6 +475,7 @@
     else if (r === 'prep' && OB) { html = OB.prep(); }
     else if (r === 'mine' && MI) { html = MI.minePage(); tab = 'ship'; }
     else if (r === 'spend' && MI) { html = MI.spendPage(); tab = 'ship'; }
+    else if (r === 'daily' && window.Daily) { html = window.Daily.page(); tab = 'ship'; }
     else if (r === 'decks' && window.Decks) { html = window.Decks.page(parts[1]); tab = 'ship'; }
     else if (r === 'city' || r === 'story') { html = '<p class="note pad" style="padding-top:20px">Загружаю гид…</p>'; tab = 'days'; }
     else html = today();
