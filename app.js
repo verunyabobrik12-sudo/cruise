@@ -189,7 +189,7 @@
   }
   function factsCard(p) { return (p.facts || []).length ? '<div class="card facts kv">' + p.facts.map(function (f) { return '<div class="row"><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' : ''; }
 
-  var OB = window.Onboard, HP = window.Help;
+  var OB = window.Onboard, HP = window.Help, EX = window.Explore;
   function shipCta(sub) { return OB ? '<a class="cta" href="#/ship">' + I('ship', 24, 1.8) + '<span><b>Всё о лайнере</b><small>' + sub + '</small></span>' + I('arrow', 20, 2) + '</a>' : ''; }
   function prepCta() {
     var c = OB && OB.prepStatus(); if (!c) return '';
@@ -205,12 +205,14 @@
       '<div class="hero-top"><span class="logo"><img src="brand-logo.png" alt="НеобхоДима Тревел"></span>' + netChip() + '</div>' +
       '<div class="hero-txt"><div class="d">' + esc(dayLine(t)) + '</div><h1>' + esc(city(t)) + '</h1><div class="t">' + esc(t.tag) + '</div></div></div>';
     h += tk + changeNote(t);
-    var acts = [], lang = langFor(t);
-    if (t.kind !== 'sea') acts.push('<a class="sbtn" href="#/show/' + lang + '">' + I('chat', 20, 1.8) + 'Фразы</a>');
-    if (window.APP_MAPS[t.id]) acts.push('<a class="sbtn" href="#/map/' + t.id + '">' + I('map', 20, 1.8) + 'Карта</a>');
-    if (acts.length) h += '<div class="acts2">' + acts.join('') + '</div>';
-    h += nearCta(t);
-    if (t.kind === 'sea') h += decksCta();
+    var lang = langFor(t), acts = [];
+    if (t.kind === 'sea') acts = [['#/plan', 'ship', 'Схема палуб'], ['#/decks', 'eat', 'Рестораны и бары'], ['#/ship', 'info', 'О лайнере']];
+    else {
+      if (window.APP_MAPS[t.id]) acts.push(['#/map/' + t.id, 'map', 'Карта города']);
+      acts.push(['#/port/' + t.id, 'see', 'Что посмотреть'], ['#/show/' + lang, 'chat', 'Фразы']);
+      if (t.kind === 'embark') acts.push(['#/plan', 'ship', 'Схема палуб']);
+    }
+    h += EX.tiles(acts) + nearCta(t);
     h += '<div id="nx"></div>';
     if (!tk) h += factsCard(t);
     h += tipsBox(t, 'Важно сегодня', 2);
@@ -249,6 +251,7 @@
       '<div class="hero-txt"><div class="d">' + pdate(first).getUTCDate() + '–' + dateRu(last) + ' ' + pdate(last).getUTCFullYear() + '</div><h1>' + esc(D.ship) + '</h1><div class="t">' + esc(D.title || 'Круиз по Средиземноморью с группой') + '</div></div></div>';
     if (status) h += '<div class="strip" style="grid-template-columns:1fr"><div><span>' + (tday < first.date ? ((D.start && D.start.label) || 'Вылет') + ' ' + dateRu(first) : 'Круиз ' + esc(D.ship)) + '</span><b>' + esc(status) + '</b></div></div>';
     if (tday < first.date) {
+      h += EX.tiles([['#/maps', 'map', 'Карты городов'], ['#/plan', 'ship', 'Схема палуб'], ['#/days', 'see', 'Гиды по городам'], ['#/help', 'sos', 'Помощь']]);
       h += prepCta() + installBox() + dlHtml();
       h += '<div class="sh2"><h2>Первый день · ' + dateRu(first) + '</h2><a href="#/port/' + first.id + '">Весь день</a></div>' + factsCard(first);
       h += shipCta('сигналы тревоги, первый день, правила') + HP.link('#/med', 'info', 'Карточка для врача', 'заполните дома');
@@ -287,21 +290,29 @@
     if (hasStrip) h += '<section class="strip" aria-label="Время">' + kv.slice(0, 3).map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b' + (x[2] ? ' class="hot"' : '') + '>' + esc(x[1]) + '</b></div>'; }).join('') + '</section>';
     h += changeNote(p);
     if (s && todayPort() === p) h += '<div class="acts2"><a class="sbtn" href="#/" style="grid-column:1/-1">' + I('clock', 20, 1.8) + 'Сегодня: таймер возвращения</a></div>';
-    h += nearCta(p) + (p.kind === 'sea' ? decksCta() : '');
+    var acts = [];
+    if (p.kind === 'sea') acts = [['#/plan', 'ship', 'Схема палуб'], ['#/decks', 'eat', 'Рестораны и бары'], ['#/ship', 'info', 'О лайнере']];
+    else if (window.APP_MAPS[p.id]) {
+      acts.push(['#/map/' + p.id, 'map', 'Карта']);
+      if (HP.hasNear(p)) acts.push(['#/near/' + p.id, 'pin', 'Рядом со мной']);
+      acts.push(['#/show/' + langFor(p), 'chat', 'Фразы']);
+    }
+    if (acts.length) h += EX.tiles(acts);
     h += '<div id="gx"></div>';
-    if (window.APP_MAPS[p.id]) h += '<a class="cta" href="#/map/' + p.id + '">' + I('map', 24, 1.8) + '<span><b>Маршрут на карте</b><small>работает без сети</small></span>' + I('arrow', 20, 2) + '</a>';
     h += tipsBox(p, 'Важно', 9);
     if (p.phrase) h += '<div class="pad"><h2 class="sh3">' + (p.deadline ? 'Как доехать в аэропорт' : 'Как вернуться к лайнеру') + '</h2>' + phraseHtml(p) + '</div>';
-    if (hasStrip || hasGuide(p)) h += '<div class="pad"><h2 class="sh3">Справка</h2></div>';
+    if (p.facts) h += '<div class="pad"><h2 class="sh3">Справка</h2></div>';
     h += factsCard(p);
     return h;
   }
   function portAfter(id) {
     var p = byId(id), el = document.getElementById('gx'); if (!p || !el) return;
-    var pills = hasGuide(p) ? window.MusicaGuide.pills(p.id) : Promise.resolve('');
-    Promise.all([pills, planOf(p)]).then(function (r) {
+    var gid = HP.guideId(p.id), withGuide = window.MusicaGuide.has(gid) && p.kind !== 'sea';
+    Promise.all([withGuide ? window.MusicaGuide.data(gid).catch(function () { return null; }) : null, planOf(p)]).then(function (r) {
       if (document.getElementById('gx') !== el) return;
-      el.innerHTML = r[0] + (r[1].length ? (r[0] ? '' : '<div class="pad"><h2 class="sh3">План дня</h2></div>') + planHtml(r[1]) : '');
+      var plan = r[1].length ? planHtml(r[1]) : '';
+      if (r[0]) el.innerHTML = EX.guideBody(r[0], plan, p.id === 'istanbul-hotel');
+      else el.innerHTML = (plan ? '<div class="pad"><h2 class="sh3">План дня</h2></div>' + plan : '') + (p.kind === 'sea' ? EX.seaBody() : '');
     });
   }
 
@@ -371,9 +382,9 @@
     idx = +idx || 0;
     var go = mode === 'ship' || mode === 'to';
     var tabs = !go && cfgs.length > 1 ? '<div class="tabs">' + cfgs.map(function (c, i) { return '<a class="' + (i === idx ? 'on' : '') + '" href="#/map/' + id + '/' + i + '">' + esc(c.label) + '</a>'; }).join('') + '</div>' : '';
-    var back = mode === 'ship' ? '#/lost' : mode === 'to' ? '#/near/' + id : mode === 'health' ? '#/help/ill' : '#/port/' + id;
+    var back = mode === 'ship' ? '#/lost' : mode === 'to' ? '#/near/' + id : mode === 'health' ? '#/help/ill' : '#/maps';
     var title = mode === 'ship' ? ((cfgs[idx] || {}).to ? 'Дорога в отель' : 'Дорога на лайнер') : mode === 'to' ? 'Дорога пешком' : mode === 'health' ? 'Аптеки и врачи' : 'Карта';
-    return '<div class="top2"><a class="rb" href="' + back + '" aria-label="Назад">' + I('back', 22, 2) + '</a><div><div class="kick">' + esc(city(p)) + '</div><h1>' + title + '</h1></div></div>' + tabs + '<div id="map"></div><p class="note mapnote">Синяя точка — вы: нужен GPS, интернет не нужен. © OpenStreetMap</p>';
+    return '<div class="top2"><a class="rb" href="' + back + '" aria-label="Назад">' + I('back', 22, 2) + '</a><div><div class="kick">' + esc(city(p)) + '</div><h1>' + title + '</h1></div></div>' + tabs + '<div id="map"' + (go ? '' : ' class="with-list"') + '></div><p class="note mapnote">Синяя точка — вы: нужен GPS, интернет не нужен.</p>' + (go || mode === 'health' ? '' : EX.legend(cfgs[idx]));
   }
   function mapInit(id, idx, mode, place) {
     var cfgs = window.APP_MAPS[id]; if (!cfgs) return;
@@ -438,8 +449,10 @@
     else if (r === 'help' || r === 'contacts') { html = parts[1] ? situation(parts[1]) : help(); tab = 'help'; }
     else if (r === 'show') { html = HP.show(parts[1]); tab = 'help'; }
     else if (r === 'med') { html = HP.med(); tab = 'help'; }
+    else if (r === 'maps') { var tp = todayPort(); html = EX.maps(tp && tp.id) + dlHtml(); tab = 'maps'; }
+    else if (r === 'plan') { html = EX.plan(parts[1]); tab = 'ship'; }
     else if (r === 'near' && byId(parts[1])) { html = HP.near(parts[1]); tab = 'days'; }
-    else if (r === 'map') { html = mapPage(parts[1], parts[2], parts[3]); tab = parts[3] === 'ship' || parts[3] === 'health' ? 'help' : 'days'; }
+    else if (r === 'map') { html = mapPage(parts[1], parts[2], parts[3]); tab = parts[3] === 'ship' || parts[3] === 'health' ? 'help' : 'maps'; }
     else if (r === 'ship' && OB) { html = OB.ship(); tab = 'ship'; }
     else if (r === 'prep' && OB) { html = OB.prep(); }
     else if (r === 'decks' && window.Decks) { html = window.Decks.page(); tab = 'ship'; }
@@ -470,7 +483,7 @@
 
   function net() { var n = document.querySelector('[data-net]'); if (n) n.outerHTML = netChip(); }
   window.addEventListener('online', net); window.addEventListener('offline', net);
-  Array.prototype.forEach.call(document.querySelectorAll('.nav [data-ico]'), function (b) { b.insertAdjacentHTML('afterbegin', I(b.getAttribute('data-ico'), b.classList.contains('sos') ? 20 : 24, 1.9)); });
+  Array.prototype.forEach.call(document.querySelectorAll('.nav [data-ico]'), function (b) { b.insertAdjacentHTML('afterbegin', I(b.getAttribute('data-ico'), 23, 1.9)); });
   window.addEventListener('hashchange', route);
   route();
   checkTrip();

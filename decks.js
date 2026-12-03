@@ -53,7 +53,7 @@
     var v = my().cabin || '';
     return '<div class="dk-hero"><img src="' + S.cover + '" alt=""><a class="rb" href="#/ship" aria-label="Назад">' + I('back', 22, 2) + '</a><div><span>' + esc(root.APP_DATA.ship) + '</span><h1>Где что на лайнере</h1></div></div>' +
       '<label class="dk-in"><span>Моя каюта</span><input id="dk-cab" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="номер" value="' + esc(v) + '"></label>' +
-      '<div id="dk-body">' + body(S, v) + '</div><p class="note pad" style="margin-top:14px">' + esc(S.source) + ' Номер каюты хранится только в этом телефоне.</p>';
+      '<a class="cta" href="#/plan">' + I('ship', 24, 1.8) + '<span><b>Схема палуб</b><small>что на каждой палубе</small></span>' + I('arrow', 20, 2) + '</a><div id="dk-body">' + body(S, v) + '</div><p class="note pad" style="margin-top:14px">' + esc(S.source) + ' Номер каюты хранится только в этом телефоне.</p>';
   }
 
   if (root.document) {

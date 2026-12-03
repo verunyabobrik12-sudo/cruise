@@ -25,10 +25,11 @@
 
   function ship() {
     var L = line(); if (!L) return '<p class="note pad">Нет данных о круизной линии.</p>';
-    var jumps = [['my', 'Моя каюта'], ['sig', 'Тревога'], ['emb', 'Первый день'], ['money', 'Оплата'], ['rules', 'Правила'], ['app', L.app.name]];
+    var jumps = [['my', 'Моя каюта'], ['sig', 'Тревога'], ['emb', 'Первый день'], ['money', 'Оплата'], ['rules', 'Правила'], ['app', 'Приложение']];
     var h = '<div class="top2"><div><div class="kick">' + esc(D().ship) + '</div><h1>Лайнер</h1></div></div>' +
-      '<div class="pills">' + jumps.map(function (j) { return '<a href="#/ship" data-jump="ob-' + j[0] + '">' + esc(j[1]) + '</a>'; }).join('') + '</div>';
-    if (window.Decks && window.Decks.has()) h += '<a class="ob-photo" href="#/decks"><img src="img/orchestra/theatre.jpg" alt=""><span><b>Где что на лайнере</b><small>рестораны, бары, бассейны и путь от каюты</small></span></a>';
+      '';
+    if (window.Decks && window.Decks.has()) h += window.Explore.photoLink('#/plan', 'img/orchestra/ship-sea.jpg', 'Схема палуб', 'что на каждой палубе и где ваша каюта') + window.Explore.photoLink('#/decks', 'img/orchestra/borghese.jpg', 'Рестораны, бары, бассейны', 'фото и путь от каюты');
+    h += '<div class="quick q3 small">' + jumps.map(function (j) { return '<a href="#/ship" data-jump="ob-' + j[0] + '"><b>' + esc(j[1]) + '</b></a>'; }).join('') + '</div>';
     h += myCard();
 
     h += '<h2 class="ob-t" id="ob-sig">Сигналы тревоги</h2><p class="ob-lead">Объявления на борту идут не на русском. Запомните гудки.</p>';
