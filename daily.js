@@ -94,10 +94,10 @@
     var CARD = [
       ['Имя и фамилия', 'Как в паспорте.'],
       ['Лайнер и даты круиза', ''],
-      ['Палуба и каюта', 'Deck 9 · Cabin 9200 — ваша палуба и номер каюты.'],
+      ['Палуба и каюта', 'Deck — ваша палуба, Cab No — номер каюты.'],
       ['Место сбора (Assembly Station)', 'Буква. Сюда идти по сигналу тревоги. Есть и в форме посадки.'],
       ['Ресторан для ужина', 'Название ресторана и его палуба (Deck).'],
-      ['Время ужина и стол', 'Seating — ваша смена, Table — номер стола. Запишите в «Моя каюта».'],
+      ['Время ужина и стол', 'Seating — ваша смена, Table — номер стола. Если стоит MyChoice — ужин в любое время, без смены. Запишите в «Моя каюта».'],
       ['Internet ID', 'Номер для входа в интернет на борту, если купите пакет.']
     ];
     var FORM = [
@@ -112,11 +112,9 @@
     return window.Help.top('Где что написано', '#/ship', 'Круизная карта и билет') +
       '<p class="intro">Круизную карту выдают на борту: обычно она ждёт в конверте у двери каюты. Это ключ от каюты, пропуск на берег и обратно и кошелёк на лайнере. Носите её с собой всегда.</p>' +
       '<h2 class="cd-h">Круизная карта</h2>' +
-      '<div class="cd-card" aria-label="Пример круизной карты"><div class="cd-top">MSC CRUISES</div><div class="cd-body">' +
-        '<div class="cd-l"><div class="cd-bar"></div><b>' + n(1) + 'IVAN<br>IVANOV</b><span>' + n(3) + 'Deck: 9<br>Cabin: 9200</span></div>' +
-        '<div class="cd-r"><b>' + n(2) + 'MSC Orchestra</b><small>09-12-26 | 16-12-26</small><span>' + n(5) + 'Restaurant: Villa Borghese<br>Deck: 5</span><span>' + n(6) + 'Seating: 19:00 · Table: 112</span><span>' + n(7) + 'Internet ID: 0000000</span></div>' +
-        '<div class="cd-as">' + n(4) + '<b>H</b><small>Assembly<br>Station</small></div></div></div>' +
-      '<p class="note pad">Это пример: данные выдуманы, а на вашей карте поля могут стоять иначе. Ищите те же английские слова.</p>' + list(CARD) +
+      '<div class="cd-photo"><img src="img/orchestra/cruise-card.jpg" alt="Круизная карта MSC">' +
+        '<i class="cd-n cd-pin" style="left:3%;top:67%">1</i><i class="cd-n cd-pin" style="left:55%;top:43%">2</i><i class="cd-n cd-pin" style="left:3%;top:83%">3</i><i class="cd-n cd-pin" style="left:37%;top:80%">4</i><i class="cd-n cd-pin" style="left:50%;top:62%">5</i><i class="cd-n cd-pin" style="left:88%;top:74%">6</i><i class="cd-n cd-pin" style="left:96%;top:92%">7</i></div>' +
+      '<p class="note pad">Настоящая карта MSC с другого лайнера, личные данные скрыты. На вашей карте поля могут стоять чуть иначе — ищите те же английские слова.</p>' + list(CARD) +
       '<h2 class="cd-h">Круизный билет (форма посадки)</h2>' +
       '<p class="intro">Один PDF от MSC: первая страница — форма посадки (Embarkation Form), дальше маршрут и багажные бирки. Распечатайте все страницы.</p>' +
       '<div class="cd-form" aria-label="Пример формы посадки"><div class="cd-ft">EMBARKATION FORM</div>' +
