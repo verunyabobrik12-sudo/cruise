@@ -112,9 +112,10 @@
     return window.Help.top('Где что написано', '#/ship', 'Круизная карта и билет') +
       '<p class="intro">Круизную карту выдают на борту: обычно она ждёт в конверте у двери каюты. Это ключ от каюты, пропуск на берег и обратно и кошелёк на лайнере. Носите её с собой всегда.</p>' +
       '<h2 class="cd-h">Круизная карта</h2>' +
+      '<p class="cd-sample"><b>Образец:</b> карта с другого лайнера MSC (MSC Seaview, 2022), личные данные скрыты. На вашей будет MSC Orchestra, ваши даты, каюта и ресторан — ищите те же английские слова.</p>' +
       '<div class="cd-photo"><img src="img/orchestra/cruise-card.jpg" alt="Круизная карта MSC">' +
         '<i class="cd-n cd-pin" style="left:3%;top:67%">1</i><i class="cd-n cd-pin" style="left:55%;top:43%">2</i><i class="cd-n cd-pin" style="left:3%;top:83%">3</i><i class="cd-n cd-pin" style="left:37%;top:80%">4</i><i class="cd-n cd-pin" style="left:50%;top:62%">5</i><i class="cd-n cd-pin" style="left:88%;top:74%">6</i><i class="cd-n cd-pin" style="left:96%;top:92%">7</i></div>' +
-      '<p class="note pad">Настоящая карта MSC с другого лайнера, личные данные скрыты. На вашей карте поля могут стоять чуть иначе — ищите те же английские слова.</p>' + list(CARD) +
+      '' + list(CARD) +
       '<h2 class="cd-h">Круизный билет (форма посадки)</h2>' +
       '<p class="intro">Один PDF от MSC: первая страница — форма посадки (Embarkation Form), дальше маршрут и багажные бирки. Распечатайте все страницы.</p>' +
       '<div class="cd-form" aria-label="Пример формы посадки"><div class="cd-ft">EMBARKATION FORM</div>' +
