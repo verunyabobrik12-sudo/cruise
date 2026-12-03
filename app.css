@@ -474,3 +474,12 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 @media (max-width:330px){.tiles{grid-template-columns:1fr}}
 #map{height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:340px;margin:8px 16px}
 .x-112{margin-left:16px;margin-right:16px}.x-112.flat{margin:0}
+.form .fld{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.form summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:500;cursor:pointer;list-style:none}
+.form summary::-webkit-details-marker{display:none}.form summary::after{content:'+';font-size:20px;color:var(--mute)}.form details[open] summary::after{content:'−'}
+.picks{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 2px}
+.picks button{min-height:40px;padding:8px 12px;border:0;border-radius:20px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:inherit;font-size:14px;line-height:1.25;cursor:pointer;text-align:left}
+.picks button[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:none}
+.form .warn{font-style:normal;font-size:13px;color:var(--late)}.form .warn[hidden]{display:none}
+@media (prefers-color-scheme:dark){.form .warn{color:#FF9A8C}}
+.ov.med b{display:block}.ov.med i{font-weight:400;font-size:14px;color:#4F5866}

@@ -77,18 +77,38 @@
   }
 
   // ===== карточка для врача =====
-  var MED = [['name', 'Имя латиницей', 'Full name', 'как в паспорте'], ['birth', 'Дата рождения', 'Date of birth', 'дд.мм.гггг'], ['blood', 'Группа крови', 'Blood type', 'например, A(II) Rh+'], ['allergy', 'Аллергии', 'Allergies', 'на что'], ['chronic', 'Болезни', 'Medical conditions', 'диабет, сердце…'], ['drugs', 'Лекарства', 'Medication', 'названия и дозы'], ['policy', 'Номер полиса', 'Insurance policy', 'из страховки'], ['assist', 'Телефон страховой', 'Insurance assistance', '+…'], ['kin', 'Телефон близких', 'Emergency contact', '+375…']];
+  // Свободный русский текст без интернета не перевести, поэтому частое выбирается из списка с готовым английским.
+  var MED = [['name', 'Имя латиницей', 'Full name', 'как в паспорте'], ['birth', 'Дата рождения', 'Date of birth', 'дд.мм.гггг'], ['blood', 'Группа крови', 'Blood type', 'например, A(II) Rh+'], ['allergy', 'Аллергии', 'Allergies', 'другое — латиницей'], ['chronic', 'Болезни', 'Medical conditions', 'другое — латиницей'], ['drugs', 'Лекарства', 'Medication', 'как на упаковке: Metformin 500 mg'], ['policy', 'Номер полиса', 'Insurance policy', 'из страховки'], ['assist', 'Телефон страховой', 'Insurance assistance', '+…'], ['kin', 'Телефон близких', 'Emergency contact', '+375…']];
+  var PICK = {
+    allergy: [['none', 'Аллергий нет', 'No known allergies'], ['penicillin', 'Пенициллин', 'Penicillin'], ['antibiotics', 'Другие антибиотики', 'Other antibiotics'], ['nsaid', 'Аспирин, ибупрофен', 'Aspirin / NSAIDs (ibuprofen)'], ['analgin', 'Анальгин', 'Metamizole (Analgin)'], ['anaesth', 'Обезболивающие уколы (лидокаин)', 'Local anaesthetics (lidocaine)'], ['iodine', 'Йод', 'Iodine'], ['latex', 'Латекс', 'Latex'], ['stings', 'Укусы ос и пчёл', 'Bee and wasp stings'], ['nuts', 'Орехи', 'Nuts'], ['seafood', 'Рыба и морепродукты', 'Fish and seafood'], ['milk', 'Молоко', 'Milk'], ['gluten', 'Глютен', 'Gluten']],
+    chronic: [['hyper', 'Гипертония', 'High blood pressure (hypertension)'], ['hypo', 'Низкое давление', 'Low blood pressure'], ['ihd', 'Ишемическая болезнь сердца', 'Coronary heart disease'], ['mi', 'Был инфаркт', 'Previous heart attack'], ['arrh', 'Аритмия', 'Arrhythmia'], ['pacer', 'Кардиостимулятор', 'Pacemaker'], ['stroke', 'Был инсульт', 'Previous stroke'], ['dm1', 'Диабет 1 типа', 'Diabetes type 1'], ['dm2', 'Диабет 2 типа', 'Diabetes type 2'], ['asthma', 'Астма', 'Asthma'], ['copd', 'ХОБЛ', 'COPD (chronic lung disease)'], ['epilepsy', 'Эпилепсия', 'Epilepsy'], ['thyroid', 'Щитовидная железа', 'Thyroid disease'], ['ulcer', 'Язва или гастрит', 'Stomach ulcer / gastritis'], ['kidney', 'Болезнь почек', 'Kidney disease'], ['liver', 'Болезнь печени', 'Liver disease'], ['thrombo', 'Тромбоз', 'History of thrombosis'], ['thinners', 'Принимаю разжижающие кровь', 'Taking blood thinners'], ['preg', 'Беременность', 'Pregnancy']]
+  };
+  var CYR = /[а-яё]/i, WARN = 'Врач не поймёт по-русски: напишите латиницей или выберите из списка.';
+  function picked(v, k) { return (v[k + 'List'] || []); }
+  function field(v, f) {
+    var k = f[0], val = v[k] || '', list = PICK[k];
+    var input = '<input type="' + (k === 'assist' || k === 'kin' ? 'tel' : 'text') + '" data-med="' + k + '" value="' + esc(val) + '" placeholder="' + f[3] + '" aria-label="' + f[1] + '" autocomplete="off">';
+    var warn = '<em class="warn" data-warn="' + k + '"' + (CYR.test(val) ? '' : ' hidden') + '>' + WARN + '</em>';
+    if (!list) return '<label><span>' + f[1] + '</span>' + input + warn + '</label>';
+    var n = picked(v, k).length;
+    return '<div class="fld"><span>' + f[1] + '</span><details' + (n ? ' open' : '') + '><summary>Выбрать из списка</summary><div class="picks">' + list.map(function (o) { return '<button type="button" data-pick="' + k + ':' + o[0] + '" aria-pressed="' + (picked(v, k).indexOf(o[0]) > -1) + '">' + o[1] + '</button>'; }).join('') + '</div></details>' + input + warn + '</div>';
+  }
   function med() {
     var v = load('med');
-    return top('Карточка для врача', '#/help') + '<p class="intro">Заполните дома. Данные остаются только в этом телефоне.</p>' +
-      '<div class="form">' + MED.map(function (f) { return '<label><span>' + f[1] + '</span><input type="' + (f[0] === 'assist' || f[0] === 'kin' ? 'tel' : 'text') + '" data-med="' + f[0] + '" value="' + esc(v[f[0]] || '') + '" placeholder="' + f[3] + '" autocomplete="off"></label>'; }).join('') + '</div>' +
+    return top('Карточка для врача', '#/help') + '<p class="intro">Заполните дома. Выбранное из списка врач увидит по-английски. Данные остаются только в этом телефоне.</p>' +
+      '<div class="form">' + MED.map(function (f) { return field(v, f); }).join('') + '</div>' +
       '<div class="pad gap"><button type="button" class="btn" data-med-show>Показать врачу (по-английски)</button>' +
       '<a class="btn ghost" id="med-call" href="tel:' + esc(tel(v.assist || '')) + '"' + (v.assist ? '' : ' hidden') + '>' + I('phone', 20, 2) + 'Позвонить в страховую</a></div>';
   }
   function medShow() {
-    var v = load('med'), rows = MED.filter(function (f) { return v[f[0]]; });
+    var v = load('med');
+    var rows = MED.map(function (f) {
+      var out = (PICK[f[0]] || []).filter(function (o) { return picked(v, f[0]).indexOf(o[0]) > -1; }).map(function (o) { return '<b>' + esc(o[2]) + '</b>'; });
+      if (v[f[0]]) out.push('<b>' + esc(v[f[0]]) + (CYR.test(v[f[0]]) ? ' <i>(written in Russian)</i>' : '') + '</b>');
+      return out.length ? '<p><span>' + f[2] + '</span>' + out.join('') + '</p>' : '';
+    }).join('');
     var o = document.createElement('div'); o.className = 'ov med'; o.setAttribute('role', 'dialog');
-    o.innerHTML = '<h2>Medical card</h2>' + (rows.length ? rows.map(function (f) { return '<p><span>' + f[2] + '</span><b>' + esc(v[f[0]]) + '</b></p>'; }).join('') : '<p><b>Сначала заполните поля.</b></p>') + '<button type="button" class="btn" data-close-ov>Закрыть</button>';
+    o.innerHTML = '<h2>Medical card</h2>' + (rows || '<p><b>Сначала заполните поля.</b></p>') + '<button type="button" class="btn" data-close-ov>Закрыть</button>';
     document.body.appendChild(o);
   }
 
@@ -135,11 +155,20 @@
   document.addEventListener('input', function (e) {
     var f = e.target.getAttribute && e.target.getAttribute('data-med'); if (!f) return;
     var v = load('med'); v[f] = e.target.value.trim(); save('med', v);
+    var w = document.querySelector('[data-warn="' + f + '"]'); if (w) w.hidden = !CYR.test(v[f]);
     if (f === 'assist') { var a = document.getElementById('med-call'); a.href = 'tel:' + tel(v[f]); a.hidden = !v[f]; }
   });
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
     if (e.target.closest('[data-med-show]')) return medShow();
+    var pk = e.target.closest('[data-pick]');
+    if (pk) {
+      var pr = pk.getAttribute('data-pick').split(':'), m = load('med'), l = picked(m, pr[0]), at = l.indexOf(pr[1]);
+      if (at > -1) l.splice(at, 1); else if (pr[1] === 'none') l = ['none']; else l = l.filter(function (x) { return x !== 'none'; }).concat(pr[1]);
+      m[pr[0] + 'List'] = l; save('med', m);
+      Array.prototype.forEach.call(pk.parentNode.children, function (b) { b.setAttribute('aria-pressed', l.indexOf(b.getAttribute('data-pick').split(':')[1]) > -1); });
+      return;
+    }
     var s = e.target.closest('[data-seen]'); if (!s) return;
     var v = load('seen'), k = s.getAttribute('data-seen'); if (v[k]) delete v[k]; else v[k] = 1; save('seen', v); nearDraw();
   });
