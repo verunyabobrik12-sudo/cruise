@@ -476,9 +476,10 @@
     else if (r === 'mine' && MI) { html = MI.minePage(); tab = 'ship'; }
     else if (r === 'spend' && MI) { html = MI.spendPage(); tab = 'ship'; }
     else if (r === 'decks' && window.Decks) { html = window.Decks.page(parts[1]); tab = 'ship'; }
-    else if (r === 'city') { html = '<p class="note pad" style="padding-top:20px">Загружаю гид…</p>'; tab = 'days'; }
+    else if (r === 'city' || r === 'story') { html = '<p class="note pad" style="padding-top:20px">Загружаю гид…</p>'; tab = 'days'; }
     else html = today();
     app.innerHTML = html; window.scrollTo(0, 0); setNav(tab);
+    if (r === 'story') { var sh = location.hash; window.MusicaGuide.data(parts[1]).then(function (g) { var p = g.places.filter(function (x) { return x.id === parts[2]; })[0]; if (location.hash === sh && p) { app.innerHTML = window.Stories.page(g, p); typo(app); window.scrollTo(0, 0); } }); }
     if (r === 'city') { var hh = location.hash; window.MusicaGuide.html(parts[1], D.ports, parts[2]).then(function (g) { if (location.hash === hh) { app.innerHTML = g; typo(app); openPlace(parts[3]); } }); }
     if (r === 'port') portAfter(parts[1]);
     if (r === '') todayAfter();

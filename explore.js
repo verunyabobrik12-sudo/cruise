@@ -130,7 +130,7 @@
   function placeHref(g, p) { return '#/city/' + g.id + '/' + sec(p.kind) + '/' + p.id; }
   function h2(t, href, more) { return '<div class="sh2"><h2>' + esc(t) + '</h2>' + (href ? '<a href="' + href + '">' + more + '</a>' : '') + '</div>'; }
   function big(g, list) {
-    return '<div class="bigs">' + list.map(function (p) { return '<a href="' + placeHref(g, p) + '"><img src="img/' + g.id + '/' + esc(p.photo) + '" alt="" loading="lazy"><span>' + (p.n ? '<i>' + p.n + '</i>' : '') + '<b>' + esc(p.title) + '</b><small>' + esc(p.local) + '</small></span></a>'; }).join('') + '</div>';
+    return '<div class="bigs">' + list.map(function (p) { return '<a href="' + placeHref(g, p) + '"><img src="img/' + g.id + '/' + esc(p.photo) + '" alt="" loading="lazy"><span>' + (p.n ? '<i>' + p.n + '</i>' : '') + '<b>' + esc(p.title) + '</b><small>' + esc(p.local) + '</small></span>' + (window.Stories && window.Stories.has(g.id, p.id) ? '<em class="st-tag">✦ Есть история</em>' : '') + '</a>'; }).join('') + '</div>';
   }
   function strip(items) {
     return '<div class="shelf">' + items.map(function (x) { var tag = x.href ? 'a' : 'div'; return '<' + tag + (x.href ? ' href="' + x.href + '"' : '') + ' class="sc' + (x.img ? '' : ' np') + '">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<i></i>') + '<b>' + esc(x.title) + '</b><small>' + esc(x.sub || '') + '</small></' + tag + '>'; }).join('') + '</div>';
