@@ -1,9 +1,9 @@
 // Офлайн-кэш памятки. При изменении файлов поднимите VERSION (и ?v= в index.html).
 // Правила (решение команды 24.11): кэш-first; в кэш кладём только нормальные ответы (ok, не HTML вместо файла);
 // установка не падает из-за одного файла; новая версия ждёт кнопки «Обновить» и не подменяется молча в поездке.
-importScripts('precache.js?v=75');
-var VERSION = 'musica-v77';
-var FILES = ['./', 'index.html', 'app.css?v=75', 'trips/orchestra-2026-12.js?v=75', 'trips/select.js?v=75', 'timecore.js?v=75', 'tripdata.js?v=75', 'maps.js?v=75', 'map.js?v=75', 'walk.js?v=75', 'guide.js?v=75', 'fonts-ui/fonts.css?v=75', 'fonts-ui/Golos-cyrillic.woff2', 'fonts-ui/Golos-latin.woff2', 'fonts-ui/Golos-latin-ext.woff2', 'brand-logo.png', 'ui.js?v=75', 'icons.js?v=75', 'app.js?v=75', 'help.js?v=75', 'explore.js?v=75', 'mine.js?v=75', 'stories.js?v=75', 'daily.js?v=75', 'PHOTO-CREDITS.txt', 'lines/msc.js?v=75', 'onboard.js?v=75', 'lines/msc-orchestra.js?v=75', 'decks.js?v=75', 'lines/msc-orchestra-plan.js?v=75', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'sprites/light.json', 'sprites/light.png', 'sprites/light@2x.json', 'sprites/light@2x.png',
+importScripts('precache.js?v=76');
+var VERSION = 'musica-v78';
+var FILES = ['./', 'index.html', 'app.css?v=76', 'trips/orchestra-2026-12.js?v=76', 'trips/select.js?v=76', 'timecore.js?v=76', 'tripdata.js?v=76', 'maps.js?v=76', 'map.js?v=76', 'walk.js?v=76', 'guide.js?v=76', 'fonts-ui/fonts.css?v=76', 'fonts-ui/Golos-cyrillic.woff2', 'fonts-ui/Golos-latin.woff2', 'fonts-ui/Golos-latin-ext.woff2', 'brand-logo.png', 'ui.js?v=76', 'icons.js?v=76', 'app.js?v=76', 'help.js?v=76', 'explore.js?v=76', 'mine.js?v=76', 'stories.js?v=76', 'daily.js?v=76', 'PHOTO-CREDITS.txt', 'lines/msc.js?v=76', 'onboard.js?v=76', 'lines/msc-orchestra.js?v=76', 'decks.js?v=76', 'lines/msc-orchestra-plan.js?v=76', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'sprites/light.json', 'sprites/light.png', 'sprites/light@2x.json', 'sprites/light@2x.png',
   'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/pmtiles.js', 'lib/basemaps.js',
    'fonts/Noto%20Sans%20Regular/512-767.pbf', 'fonts/Noto%20Sans%20Regular/768-1023.pbf', 'fonts/Noto%20Sans%20Regular/7680-7935.pbf', 'fonts/Noto%20Sans%20Regular/8192-8447.pbf', 'fonts/Noto%20Sans%20Regular/8448-8703.pbf', 'fonts/Noto%20Sans%20Medium/512-767.pbf', 'fonts/Noto%20Sans%20Medium/768-1023.pbf', 'fonts/Noto%20Sans%20Medium/7680-7935.pbf', 'fonts/Noto%20Sans%20Medium/8192-8447.pbf', 'fonts/Noto%20Sans%20Medium/8448-8703.pbf', 'fonts/Noto%20Sans%20Italic/512-767.pbf', 'fonts/Noto%20Sans%20Italic/768-1023.pbf', 'fonts/Noto%20Sans%20Italic/7680-7935.pbf', 'fonts/Noto%20Sans%20Italic/8192-8447.pbf', 'fonts/Noto%20Sans%20Italic/8448-8703.pbf', 'fonts/Noto%20Sans%20Regular/0-255.pbf', 'fonts/Noto%20Sans%20Regular/256-511.pbf', 'fonts/Noto%20Sans%20Medium/0-255.pbf', 'fonts/Noto%20Sans%20Medium/256-511.pbf', 'fonts/Noto%20Sans%20Italic/0-255.pbf', 'fonts/Noto%20Sans%20Italic/256-511.pbf'];
 
@@ -56,6 +56,15 @@ self.addEventListener('message', function (e) {
     }));
   }
 });
+function part(m, range) {
+  return m.blob().then(function (b) {
+    var r = /bytes=(\d*)-(\d*)/.exec(range) || [], n = b.size;
+    var a = r[1] ? +r[1] : (r[2] ? Math.max(0, n - +r[2]) : 0), z = r[1] && r[2] ? Math.min(+r[2], n - 1) : n - 1;
+    if (!r[1] && !r[2]) { a = 0; z = n - 1; }
+    if (a >= n) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + n } });
+    return new Response(b.slice(a, z + 1), { status: 206, statusText: 'Partial Content', headers: { 'Content-Type': m.headers.get('content-type') || 'video/mp4', 'Content-Range': 'bytes ' + a + '-' + z + '/' + n, 'Content-Length': String(z - a + 1), 'Accept-Ranges': 'bytes' } });
+  });
+}
 // Сначала кэш. Сеть — только если файла в кэше нет.
 self.addEventListener('fetch', function (e) {
   var req = e.request;
@@ -65,9 +74,12 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(caches.open('musica-maps').then(function (c) { return c.match(req.url.replace(/^.*\/(maps|walk)\//, '$1/').split('?')[0]).then(function (m) { return m || fetch(req); }); }));
     return;
   }
+  var range = req.headers.get('range');
   e.respondWith(caches.open(VERSION).then(function (c) {
-    return c.match(req).then(function (m) {
+    return c.match(req, range ? { ignoreSearch: true } : undefined).then(function (m) {
+      if (m && range) return part(m, range); // Safari просит видео кусками (Range): отдаём кусок из кэша, иначе видео без сети не играет
       if (m) return m;
+      if (range) return fetch(req);
       if (req.mode === 'navigate') return c.match(req, { ignoreSearch: true }).then(function (n) { return n || c.match('index.html'); }).then(function (n) { return n || fetch(req); });
       return fetch(req).then(function (r) { if (good(req, r)) c.put(req, r.clone()); return r; });
     });

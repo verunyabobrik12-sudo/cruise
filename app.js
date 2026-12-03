@@ -238,13 +238,18 @@
   function decksCta() { return window.Decks && window.Decks.has() ? '<a class="ob-photo" href="#/decks"><img src="img/orchestra/theatre.jpg" alt=""><span><b>Где что на лайнере</b><small>рестораны, бары, бассейны и путь от каюты</small></span></a>' : ''; }
   function dlHtml() {
     return (window.APP_MAP_FILES.length ? '<button id="dl" class="dl" type="button"><span class="ci">' + I('map', 22, 1.8) + '</span><span class="t"><b>Скачать карты без интернета</b><small>' + (D.mapsSize || '≈ 66 МБ') + ', лучше по Wi-Fi</small></span></button>' : '') +
-      '<div id="offl" class="off-st">Проверяю, что скачано для офлайна…</div>';
+      (noOffline() ? '<div id="offl" class="off-st bad">Без интернета здесь не заработает: откройте ссылку в ' + (IOS ? 'Safari' : 'Chrome') + ' и добавьте на экран «Домой».</div>' : '<div id="offl" class="off-st">Проверяю, что скачано для офлайна…</div>');
   }
+  // Где открыто приложение: от этого зависит, будет ли оно работать без интернета.
+  var UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  var INAPP = /Instagram|FBAN|FBAV|FB_IAB|Telegram|Viber|WhatsApp|Line\/|VKClient|; wv\)|GSA\//.test(UA);
+  function standalone() { return window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+  function noOffline() { return !('serviceWorker' in navigator) || INAPP; }
   function installBox() {
-    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) return '';
-    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    var how = ios ? 'В Safari нажмите «Поделиться», затем «На экран “Домой”».' : 'В меню браузера (три точки) выберите «Установить приложение» или «Добавить на главный экран».';
-    return '<section class="box"><h2>Добавьте на экран телефона</h2><p>' + how + '</p><p>Потом откройте с новой иконки, пока есть интернет, и скачайте карты.</p></section>';
+    if (standalone()) return '';
+    if (noOffline()) return '<section class="box warn"><h2>Откройте в ' + (IOS ? 'Safari' : 'Chrome') + '</h2><p>Сейчас приложение открыто внутри мессенджера или соцсети. Отсюда оно не сохранится в телефоне и без интернета не откроется.</p><p>' + (IOS ? 'Нажмите «…» или значок компаса и выберите «Открыть в Safari».' : 'Нажмите ⋮ и выберите «Открыть в Chrome» или «Открыть в браузере».') + '</p></section>';
+    var how = IOS ? 'В Safari нажмите «Поделиться» (квадрат со стрелкой), затем «На экран “Домой”».' : 'В меню браузера (три точки) выберите «Установить приложение» или «Добавить на главный экран».';
+    return '<section class="box"><h2>Добавьте на экран телефона</h2><p>' + how + '</p><p><b>Потом откройте приложение с новой иконки, пока есть интернет</b>, дождитесь строки «Офлайн: всё скачано» и нажмите «Скачать карты».' + (IOS ? ' На iPhone иконка — отдельное приложение: что скачано в Safari, она не видит.' : '') + '</p></section>';
   }
   function todayAfter() {
     var t = todayPort(), el = document.getElementById('nx'); if (!t || !el) return;
@@ -489,7 +494,7 @@
     if (r === 'map') mapInit(parts[1], parts[2], parts[3], parts[4]);
     if (r === 'near') HP.nearInit(parts[1]);
     if (r === 'plan' && parts[1]) EX.planAfter();
-    if (document.getElementById('offl')) { dlInit(); offlineAsk('STATUS'); }
+    if (document.getElementById('offl')) { dlInit(); offlineAsk('STATUS'); offlWatch(); }
     tick();
   }
 
@@ -535,8 +540,8 @@
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (swWanted) location.reload(); });
     navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e.data; if (!d || d.type !== 'offline-status') return;
-      var el = document.getElementById('offl'); if (!el) return;
-      if (d.missing === 0) { el.className = 'off-st ok'; el.innerHTML = 'Офлайн: всё скачано, работает без интернета'; }
+      var el = document.getElementById('offl'); if (!el || noOffline()) return;
+      if (d.missing === 0) { el.className = 'off-st ok'; el.innerHTML = 'Офлайн: всё скачано, работает без интернета' + (IOS && !standalone() ? '. Это в Safari; если откроете с иконки на экране «Домой», там скачайте ещё раз.' : ''); }
       else { el.className = 'off-st bad'; el.innerHTML = 'Не всё скачано для офлайна (не хватает ' + d.missing + ' файлов). <button type="button" id="offRetry">Докачать</button>'; document.getElementById('offRetry').onclick = function () { this.disabled = true; this.textContent = 'Качаю…'; offlineAsk('RETRY'); }; }
     });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
@@ -545,6 +550,11 @@
     if (!('serviceWorker' in navigator)) return;
     var guides = D.ports.filter(hasGuide).map(function (p) { return p.id; });
     navigator.serviceWorker.ready.then(function (reg) { if (reg.active) reg.active.postMessage({ cmd: msg, guides: guides }); });
+  }
+  // Нет ответа от офлайн-кэша за 20 с — не держать вечное «Проверяю…»
+  function offlWatch() {
+    var el0 = document.getElementById('offl');
+    setTimeout(function () { var el = document.getElementById('offl'); if (el && el === el0 && !/ok|bad/.test(el.className)) { el.className = 'off-st bad'; el.innerHTML = 'Офлайн ещё не готов. Откройте приложение с интернетом и подождите минуту. <button type="button" id="offRetry2">Проверить</button>'; document.getElementById('offRetry2').onclick = function () { location.reload(); }; } }, 20000);
   }
   window.APP_OFFLINE_ASK = offlineAsk;
   offlineAsk('STATUS'); // сразу докачать гиды своей поездки

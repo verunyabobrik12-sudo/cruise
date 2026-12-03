@@ -116,6 +116,12 @@
       '<div class="cd-photo"><img src="img/orchestra/cruise-card.jpg" alt="Круизная карта MSC">' +
         '<i class="cd-n cd-pin" style="left:3%;top:67%">1</i><i class="cd-n cd-pin" style="left:55%;top:43%">2</i><i class="cd-n cd-pin" style="left:3%;top:83%">3</i><i class="cd-n cd-pin" style="left:37%;top:80%">4</i><i class="cd-n cd-pin" style="left:50%;top:62%">5</i><i class="cd-n cd-pin" style="left:88%;top:74%">6</i><i class="cd-n cd-pin" style="left:96%;top:92%">7</i></div>' +
       '' + list(CARD) +
+      '<h2 class="cd-h">Как пополнить карту наличными</h2>' +
+      '<p class="intro">Нужно, если при регистрации вы не привязали банковскую карту. Пополняют в терминале MSC (на нём написано Activation Point), обычно он стоит возле ресепшена. Меню можно переключить на русский.</p>' +
+      '<div class="cd-video"><video controls playsinline preload="none" poster="img/orchestra/card-topup.jpg" src="img/orchestra/card-topup.mp4" aria-label="Видео: пополнение круизной карты в терминале"></video></div>' +
+      '<p class="note pad">Видео снято на другом лайнере MSC, без звука. Счёт там в долларах, на MSC Orchestra в Средиземном море — в евро.</p>' +
+      '<ol class="cd-list">' + ['Приложите круизную карту к ридеру справа от экрана.', 'На экране появятся ваше имя и баланс. Нажмите «Внести».', 'Выберите валюту.', 'Вставьте купюры в приёмник под экраном. Монеты тоже принимает.', 'Проверьте новый баланс и нажмите «Завершить».', 'Заберите чек и сохраните до конца круиза.'].map(function (t, i) { return '<li>' + n(i + 1) + '<span><b>' + esc(t) + '</b></span></li>'; }).join('') + '</ol>' +
+      '<p class="note pad">Что не потратите, вернут в последний день круиза — так написано на экране терминала. Свои траты удобно записывать в «Мои расходы».</p>' +
       '<h2 class="cd-h">Круизный билет (форма посадки)</h2>' +
       '<p class="intro">Один PDF от MSC: первая страница — форма посадки (Embarkation Form), дальше маршрут и багажные бирки. Распечатайте все страницы.</p>' +
       '<div class="cd-form" aria-label="Пример формы посадки"><div class="cd-ft">EMBARKATION FORM</div>' +
