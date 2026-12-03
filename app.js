@@ -190,7 +190,7 @@
   }
   function factsCard(p) { return (p.facts || []).length ? '<div class="card facts kv">' + p.facts.map(function (f) { return '<div class="row"><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' : ''; }
 
-  var OB = window.Onboard, HP = window.Help, EX = window.Explore;
+  var OB = window.Onboard, HP = window.Help, EX = window.Explore, MI = window.Mine;
   function shipCta(sub) { return OB ? '<a class="cta" href="#/ship">' + I('ship', 24, 1.8) + '<span><b>Всё о лайнере</b><small>' + sub + '</small></span>' + I('arrow', 20, 2) + '</a>' : ''; }
   function prepCta() {
     var c = OB && OB.prepStatus(); if (!c) return '';
@@ -215,6 +215,7 @@
     }
     h += EX.tiles(acts) + nearCta(t);
     h += '<div id="nx"></div>';
+    if (MI) h += MI.planBlock(t);
     if (!tk) h += factsCard(t);
     h += tipsBox(t, 'Важно сегодня', 2);
     if (t.kind === 'embark' && OB) h += OB.embarkBox() + shipCta('сигналы тревоги, оплата, правила');
@@ -472,6 +473,8 @@
     else if (r === 'map') { html = mapPage(parts[1], parts[2], parts[3]); tab = parts[3] === 'ship' || parts[3] === 'health' ? 'help' : 'maps'; }
     else if (r === 'ship' && OB) { html = OB.ship(); tab = 'ship'; }
     else if (r === 'prep' && OB) { html = OB.prep(); }
+    else if (r === 'mine' && MI) { html = MI.minePage(); tab = 'ship'; }
+    else if (r === 'spend' && MI) { html = MI.spendPage(); tab = 'ship'; }
     else if (r === 'decks' && window.Decks) { html = window.Decks.page(parts[1]); tab = 'ship'; }
     else if (r === 'city') { html = '<p class="note pad" style="padding-top:20px">Загружаю гид…</p>'; tab = 'days'; }
     else html = today();
