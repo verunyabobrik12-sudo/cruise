@@ -218,7 +218,15 @@
     if (!tk) h += factsCard(t);
     h += tipsBox(t, 'Важно сегодня', 2);
     if (t.kind === 'embark' && OB) h += OB.embarkBox() + shipCta('сигналы тревоги, оплата, правила');
+    if (t.kind === 'disembark') h += byeHtml();
     return h + dlHtml();
+  }
+  function byeHtml() {
+    var b = D.brand; if (!b) return '';
+    return '<section class="bye"><img src="' + esc(b.img) + '" alt="" loading="lazy"><div><h2>Спасибо, что были с нами!</h2><p>Расскажите, что понравилось и что сделать лучше: мы читаем каждый отзыв и учитываем его в следующих поездках.</p>' +
+      '<a class="b1" href="' + esc(b.review) + '" target="_blank" rel="noopener">Оставить отзыв</a>' +
+      '<a class="b2" href="' + esc(b.next) + '" target="_blank" rel="noopener">Выбрать следующий круиз</a>' +
+      '<a class="b2" href="tel:' + tel(D.contacts.office.phone) + '">Позвонить в ' + esc(D.contacts.office.name) + '</a><small>Отзыв и подбор круиза открываются при интернете.</small></div></section>';
   }
   function langFor(p) {
     var i = D.ports.indexOf(p), j;
@@ -258,7 +266,7 @@
       h += shipCta('сигналы тревоги, первый день, правила') + HP.link('#/med', 'info', 'Карточка для врача', 'заполните дома');
       return h;
     }
-    return h + daysHtml() + dlHtml();
+    return h + (tday > last.date ? byeHtml() : '') + daysHtml() + dlHtml();
   }
   function daysHtml() {
     var t = todayPort();
@@ -428,7 +436,15 @@
   function typoText(x) { return x.replace(/(^|\s)(по|из|кое)-(?=[а-яё])/gi, '$1$2-\u2060').replace(HANG, '$1$2\u00a0').replace(HANG, '$1$2\u00a0').replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060').replace(/ —/g, '\u00a0—').replace(/(\d) +(?=(км|м|мин|минут[аы]?|ч|€|лир|МБ|года?|век)(?![а-яё]))/g, '$1\u00a0'); }
   function typo(root) {
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
-    while ((n = w.nextNode())) { if (n.parentNode.closest('.tk,script,textarea')) continue; var v = typoText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    while ((n = w.nextNode())) { if (n.parentNode.closest('.tk,script,textarea')) continue; var v = capNode(n, typoText(n.nodeValue)); if (v !== n.nodeValue) n.nodeValue = v; }
+    if (root.querySelectorAll) Array.prototype.forEach.call(root.querySelectorAll('input[placeholder]'), function (i) { i.placeholder = up(i.placeholder); });
+  }
+  // Подписи и значения — с большой буквы: первый текст в своём блоке (не середина фразы)
+  function up(x) { return x.replace(/^(\s*)([а-яё])/, function (m, s, c) { return s + c.toUpperCase(); }); }
+  function capNode(n, v) {
+    if (!/^\s*[а-яё]/.test(v)) return v;
+    for (var s = n.previousSibling; s; s = s.previousSibling) if ((s.textContent || '').trim()) return v;
+    return up(v);
   }
   if (window.MutationObserver) new MutationObserver(function (list) { list.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (x) { if (x.nodeType === 1) typo(x); }); }); }).observe(app, { childList: true, subtree: true });
 

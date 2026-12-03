@@ -587,3 +587,23 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 .dp-found{color:var(--brown);font-weight:600}
 
 .sc.np i{display:block;aspect-ratio:4/3;border-radius:14px;background:linear-gradient(135deg,#0E4A4E,#042E61)}
+
+/* медкарта: группы */
+.mgrp{margin:14px 16px 0;padding:16px 14px 14px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.mgrp h3{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:16px;font-weight:600}
+.mgrp h3 span{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--navy);font-size:14px}
+.mgrp.done h3 span{background:var(--navy);color:#fff;font-size:0}.mgrp.done h3 span::after{content:'✓';font-size:14px}
+.mgrp .form{margin:10px 0 0}
+.mgrp .form input{background:var(--bg)}
+.med-bar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;margin:16px 0 0;padding:10px 16px;background:linear-gradient(transparent,var(--bg) 30%)}
+.med-bar .btn{width:100%;box-shadow:0 6px 18px rgba(4,46,97,.25)}
+/* последний день */
+.bye{margin:18px 16px 0;border-radius:20px;overflow:hidden;background:var(--navy);color:#fff}
+.bye img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.bye div{padding:16px}
+.bye h2{margin:0 0 6px;font-size:21px;color:#fff}
+.bye p{margin:0 0 14px;font-size:15px;line-height:1.45;color:rgba(255,255,255,.85)}
+.bye a{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;border-radius:14px;font-weight:600;text-decoration:none}
+.bye a.b1{background:#F59F43;color:#042E61}.bye a.b2{background:rgba(255,255,255,.12);color:#fff}
+.bye small{display:block;margin-top:10px;font-size:12px;color:rgba(255,255,255,.6)}
+.mgrp.one .fld>span:first-child{display:none}

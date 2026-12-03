@@ -83,13 +83,14 @@
 
   // ===== карточка для врача =====
   // Свободный русский текст без интернета не перевести, поэтому частое выбирается из списка с готовым английским.
-  var MED = [['sym', 'Что беспокоит сейчас', 'Complaint now', 'другое'], ['name', 'Имя латиницей', 'Full name', 'как в паспорте'], ['birth', 'Дата рождения', 'Date of birth', 'дд.мм.гггг'], ['blood', 'Группа крови', 'Blood type', 'например, A(II) Rh+'], ['allergy', 'Аллергии', 'Allergies', 'другое — латиницей'], ['chronic', 'Болезни', 'Medical conditions', 'другое — латиницей'], ['drugs', 'Лекарства', 'Medication', 'название с упаковки латиницей'], ['policy', 'Номер полиса', 'Insurance policy', 'из страховки'], ['assist', 'Телефон страховой', 'Insurance assistance', '+…'], ['kin', 'Телефон близких', 'Emergency contact', '+375…']];
+  var MED = [['sym', 'Что беспокоит сейчас', 'Complaint now', 'другое'], ['name', 'Имя латиницей', 'Full name', 'как в паспорте'], ['birth', 'Дата рождения', 'Date of birth', 'ДД.ММ.ГГГГ'], ['blood', 'Группа крови', 'Blood type', 'например, A(II) Rh+'], ['allergy', 'Аллергии', 'Allergies', 'другое — латиницей'], ['chronic', 'Болезни', 'Medical conditions', 'другое — латиницей'], ['drugs', 'Лекарства', 'Medication', 'название с упаковки латиницей'], ['policy', 'Номер полиса', 'Insurance policy', 'из страховки'], ['assist', 'Телефон страховой', 'Insurance assistance', '+…'], ['kin', 'Телефон близких', 'Emergency contact', '+375…']];
   var PICK = {
     sym: [['head', 'Болит голова', 'Headache'], ['chest', 'Боль в груди', 'Chest pain'], ['breath', 'Трудно дышать', 'Difficulty breathing'], ['pressure', 'Скачет давление', 'Blood pressure problem'], ['dizzy', 'Кружится голова', 'Dizziness'], ['faint', 'Терял сознание', 'Fainted'], ['stomach', 'Болит живот', 'Stomach pain'], ['nausea', 'Тошнота, рвота', 'Nausea / vomiting'], ['diarr', 'Понос', 'Diarrhoea'], ['fever', 'Температура', 'Fever'], ['throat', 'Болит горло', 'Sore throat'], ['cough', 'Кашель', 'Cough'], ['tooth', 'Болит зуб', 'Toothache'], ['back', 'Болит спина', 'Back pain'], ['fall', 'Упал, травма', 'Fall / injury'], ['cut', 'Порез, ожог', 'Cut / burn'], ['rash', 'Сыпь, отёк', 'Rash / swelling'], ['sea', 'Укачивает', 'Seasickness']],
     drugs: [['d-press', 'От давления', 'Blood pressure medication'], ['d-heart', 'От сердца', 'Heart medication'], ['d-blood', 'Разжижающие кровь', 'Blood thinners'], ['d-insulin', 'Инсулин', 'Insulin'], ['d-sugar', 'Таблетки от диабета', 'Diabetes tablets'], ['d-asthma', 'Ингалятор от астмы', 'Asthma inhaler'], ['d-thyroid', 'Гормоны щитовидной железы', 'Thyroid hormones'], ['d-epi', 'От эпилепсии', 'Anti-epileptic medication']],
     allergy: [['none', 'Аллергий нет', 'No known allergies'], ['penicillin', 'Пенициллин', 'Penicillin'], ['antibiotics', 'Другие антибиотики', 'Other antibiotics'], ['nsaid', 'Аспирин, ибупрофен', 'Aspirin / NSAIDs (ibuprofen)'], ['analgin', 'Анальгин', 'Metamizole (Analgin)'], ['anaesth', 'Обезболивающие уколы (лидокаин)', 'Local anaesthetics (lidocaine)'], ['iodine', 'Йод', 'Iodine'], ['latex', 'Латекс', 'Latex'], ['stings', 'Укусы ос и пчёл', 'Bee and wasp stings'], ['nuts', 'Орехи', 'Nuts'], ['seafood', 'Рыба и морепродукты', 'Fish and seafood'], ['milk', 'Молоко', 'Milk'], ['gluten', 'Глютен', 'Gluten']],
     chronic: [['hyper', 'Гипертония', 'High blood pressure (hypertension)'], ['hypo', 'Низкое давление', 'Low blood pressure'], ['ihd', 'Ишемическая болезнь сердца', 'Coronary heart disease'], ['mi', 'Был инфаркт', 'Previous heart attack'], ['arrh', 'Аритмия', 'Arrhythmia'], ['pacer', 'Кардиостимулятор', 'Pacemaker'], ['stroke', 'Был инсульт', 'Previous stroke'], ['dm1', 'Диабет 1 типа', 'Diabetes type 1'], ['dm2', 'Диабет 2 типа', 'Diabetes type 2'], ['asthma', 'Астма', 'Asthma'], ['copd', 'ХОБЛ', 'COPD (chronic lung disease)'], ['epilepsy', 'Эпилепсия', 'Epilepsy'], ['thyroid', 'Щитовидная железа', 'Thyroid disease'], ['ulcer', 'Язва или гастрит', 'Stomach ulcer / gastritis'], ['kidney', 'Болезнь почек', 'Kidney disease'], ['liver', 'Болезнь печени', 'Liver disease'], ['thrombo', 'Тромбоз', 'History of thrombosis'], ['thinners', 'Принимаю разжижающие кровь', 'Taking blood thinners'], ['preg', 'Беременность', 'Pregnancy']]
   };
+  var MGROUPS = [['1', 'Что беспокоит сейчас', ['sym']], ['2', 'Обо мне', ['name', 'birth', 'blood']], ['3', 'Аллергии и болезни', ['allergy', 'chronic']], ['4', 'Лекарства', ['drugs']], ['5', 'Страховка и близкие', ['policy', 'assist', 'kin']]];
   var CYR = /[а-яё]/i, WARN = 'Врач не поймёт по-русски: напишите латиницей или выберите из списка.';
   function picked(v, k) { return (v[k + 'List'] || []); }
   function field(v, f) {
@@ -103,8 +104,12 @@
   function med() {
     var v = load('med');
     return top('Карточка для врача', '#/help') + '<p class="intro">Английский знать не нужно: нажимайте на русские слова, врач увидит их по-английски. Данные остаются только в этом телефоне.</p>' +
-      '<div class="form">' + MED.map(function (f) { return field(v, f); }).join('') + '</div>' +
-      '<div class="pad gap"><button type="button" class="btn" data-med-show>Показать врачу</button>' +
+      MGROUPS.map(function (g) {
+        var fs = MED.filter(function (f) { return g[2].indexOf(f[0]) > -1; });
+        var done = fs.some(function (f) { return v[f[0]] || picked(v, f[0]).length; });
+        return '<section class="mgrp' + (done ? ' done' : '') + (fs.length === 1 ? ' one' : '') + '"><h3><span>' + g[0] + '</span>' + esc(g[1]) + '</h3><div class="form">' + fs.map(function (f) { return field(v, f); }).join('') + '</div></section>';
+      }).join('') +
+      '<div class="med-bar"><button type="button" class="btn" data-med-show>Показать врачу</button></div><div class="pad gap">' +
       '<a class="btn ghost" id="med-call" href="tel:' + esc(tel(v.assist || '')) + '"' + (v.assist ? '' : ' hidden') + '>' + I('phone', 20, 2) + 'Позвонить в страховую</a></div>';
   }
   function medShow() {

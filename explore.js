@@ -14,7 +14,7 @@
   function photoLink(href, img, title, sub) { return '<a class="ob-photo" href="' + href + '"><img src="' + esc(img) + '" alt="" loading="lazy"><span><b>' + title + '</b><small>' + sub + '</small></span></a>'; }
 
   // ===== вкладка «Карты» =====
-  var MAPS = [['istanbul-hotel', 0, 'Стамбул: отель', '8 декабря', 'img/istanbul/band.jpg'], ['istanbul', 0, 'Стамбул: центр и порт', '9 и 16 декабря', 'img/istanbul/e_galata.jpg'], ['corfu', 0, 'Корфу', '11 декабря', 'img/corfu/band.jpg'], ['bari', 0, 'Бари', '12 декабря', 'img/bari/band.jpg'], ['athens', 0, 'Афины: центр', '14 декабря', 'img/athens/band.jpg'], ['athens', 1, 'Пирей: порт и метро', '14 декабря', 'img/athens/s_monastiraki.jpg'], ['izmir', 0, 'Измир', '15 декабря', 'img/izmir/band.jpg']];
+  var MAPS = [['istanbul-hotel', 0, 'Стамбул: отель', '8 декабря', 'img/istanbul/s_blue.jpg'], ['istanbul', 0, 'Стамбул: центр и порт', '9 и 16 декабря', 'img/istanbul/s_bridge.jpg'], ['corfu', 0, 'Корфу', '11 декабря', 'img/corfu/band.jpg'], ['bari', 0, 'Бари', '12 декабря', 'img/bari/band.jpg'], ['athens', 0, 'Афины: центр', '14 декабря', 'img/athens/band.jpg'], ['athens', 1, 'Пирей: порт и метро', '14 декабря', 'img/athens/s_monastiraki.jpg'], ['izmir', 0, 'Измир', '15 декабря', 'img/izmir/band.jpg']];
   function maps(todayId) {
     var list = MAPS.filter(function (m) { return D().ports.some(function (p) { return p.id === m[0]; }) && (window.APP_MAPS[m[0]] || [])[m[1]]; });
     if (!list.length) list = D().ports.filter(function (p) { return window.APP_MAPS[p.id]; }).map(function (p) { return [p.id, 0, p.city, '', p.coverImg || 'img/' + p.id + '/band.jpg']; });
@@ -65,7 +65,7 @@
   function deck(s, n) {
     var d = s.decks.filter(function (x) { return x.n === n; })[0]; if (!d) return overview(s);
     var i = s.decks.indexOf(d), up = s.decks[i - 1], down = s.decks[i + 1], c = myCabin(s), list = onDeck(s, n);
-    var nav = '<div class="deck-nav">' + (down ? '<a href="#/plan/' + down.n + '">↓ палуба ' + down.n + '</a>' : '<span></span>') + '<a href="#/plan">все палубы</a>' + (up ? '<a href="#/plan/' + up.n + '">↑ палуба ' + up.n + '</a>' : '<span></span>') + '</div>';
+    var nav = '<div class="deck-nav">' + (down ? '<a href="#/plan/' + down.n + '">↓ Палуба ' + down.n + '</a>' : '<span></span>') + '<a href="#/plan">все палубы</a>' + (up ? '<a href="#/plan/' + up.n + '">↑ Палуба ' + up.n + '</a>' : '<span></span>') + '</div>';
     var hull = '<div class="hull"><div class="bow">нос ▲</div>' + ZONES.map(function (z) {
       var here = list.filter(function (p) { return zoneOf(p.x) === z[0]; }), r = cabinRange(d, z[0]), mine = c && c.deck.n === n && c.zone === z[0];
       return '<section><h3>' + z[1] + '<small>' + z[2] + '</small></h3>' + (mine ? '<div class="room mine"><b>Ваша каюта ' + c.n + '</b><small>' + c.side + '</small></div>' : '') +
@@ -81,7 +81,7 @@
     if (!dp || !d) return deck(s, n);
     var i = s.decks.indexOf(d), up = s.decks[i - 1], down = s.decks[i + 1];
     var mine = cabinNo(), want = find || (dp.cabins[mine] ? mine : ''), box = want && dp.cabins[want];
-    var nav = '<div class="deck-nav">' + (down ? '<a href="#/plan/' + down.n + '">↓ палуба ' + down.n + '</a>' : '<span></span>') + '<a href="#/plan">все палубы</a>' + (up ? '<a href="#/plan/' + up.n + '">↑ палуба ' + up.n + '</a>' : '<span></span>') + '</div>';
+    var nav = '<div class="deck-nav">' + (down ? '<a href="#/plan/' + down.n + '">↓ Палуба ' + down.n + '</a>' : '<span></span>') + '<a href="#/plan">все палубы</a>' + (up ? '<a href="#/plan/' + up.n + '">↑ Палуба ' + up.n + '</a>' : '<span></span>') + '</div>';
     var here = onDeck(s, n);
     var mark = box ? '<span class="dp-mark" style="left:' + (box[0] * 100 - 1.5) + '%;top:' + (box[1] * 100 - 0.25) + '%;width:' + (box[2] * 100 + 3) + '%;height:' + (box[3] * 100 + 0.5) + '%"></span>' : '';
     return planTop('Палуба ' + n + ' · ' + esc(d.name), '#/plan') + nav +
@@ -116,9 +116,11 @@
   });
   document.addEventListener('submit', function (e) {
     if (e.target.id !== 'cab-find') return; e.preventDefault();
-    var v = e.target.querySelector('input').value.replace(/\D/g, ''), s = S(), c = v && window.Decks ? window.Decks.cabin(s, v) : null;
-    var out = document.getElementById('cab-out');
-    if (!c) { out.textContent = 'Такой каюты нет. Проверьте номер на круизной карте.'; return; }
+    var v = e.target.querySelector('input').value.replace(/\D/g, ''), pl = P(), out = document.getElementById('cab-out');
+    var dk = pl && v ? Object.keys(pl.decks).filter(function (n) { return pl.decks[n].cabins[v]; })[0] : null;
+    if (dk) { location.hash = '#/plan/' + dk + '/' + v; return; }
+    var s = S(), c = v && window.Decks ? window.Decks.cabin(s, v) : null;
+    if (!c) { out.textContent = 'Каюты ' + v + ' на схеме MSC нет. Проверьте номер на круизной карте.'; return; }
     location.hash = '#/plan/' + c.deck.n + '/' + c.n;
   });
   function plan(n, find) { var s = S(); if (!s) return '<p class="note pad">Схемы этого лайнера пока нет.</p>'; return n ? real(s, +n, find) : overview(s); }

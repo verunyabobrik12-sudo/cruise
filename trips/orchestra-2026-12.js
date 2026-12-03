@@ -30,11 +30,13 @@
       { country: 'Италия', name: 'Посольство Беларуси, Рим · консульский отдел', phone: '+390682081424' },
     ],
   },
+  // Последний день: отзыв — личные сообщения Instagram агентства, следующий круиз — раздел сайта
+  brand: { review: 'https://ig.me/m/neobhodima_travel', next: 'https://travel365.by/kruizy/', img: 'img/orchestra/sunset.jpg' },
   ports: [
     {
       id: 'istanbul-hotel', date: '2026-12-08', tz: '+03:00', city: 'Стамбул', country: 'Турция', kind: 'hotel',
       tag: 'Прилёт и ночь в отеле',
-      coverImg: 'img/istanbul/band.jpg',
+      coverImg: 'img/istanbul/s_blue.jpg',
       facts: [
         ['Прилёт', '14:50, Белавиа B2 783 из Минска (вылет 08:55)'],
         ['Аэропорт', 'Istanbul Airport (IST), оттуда трансфер в отель'],
