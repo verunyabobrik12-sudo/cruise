@@ -131,7 +131,7 @@
     return '<div class="bigs">' + list.map(function (p) { return '<a href="' + placeHref(g, p) + '"><img src="img/' + g.id + '/' + esc(p.photo) + '" alt="" loading="lazy"><span>' + (p.n ? '<i>' + p.n + '</i>' : '') + '<b>' + esc(p.title) + '</b><small>' + esc(p.local) + '</small></span></a>'; }).join('') + '</div>';
   }
   function strip(items) {
-    return '<div class="shelf">' + items.map(function (x) { var tag = x.href ? 'a' : 'div'; return '<' + tag + (x.href ? ' href="' + x.href + '"' : '') + ' class="sc"><img src="' + esc(x.img) + '" alt="" loading="lazy"><b>' + esc(x.title) + '</b><small>' + esc(x.sub || '') + '</small></' + tag + '>'; }).join('') + '</div>';
+    return '<div class="shelf">' + items.map(function (x) { var tag = x.href ? 'a' : 'div'; return '<' + tag + (x.href ? ' href="' + x.href + '"' : '') + ' class="sc' + (x.img ? '' : ' np') + '">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<i></i>') + '<b>' + esc(x.title) + '</b><small>' + esc(x.sub || '') + '</small></' + tag + '>'; }).join('') + '</div>';
   }
   function guideBody(g, planBlock, evening) {
     var P = function (k) { return g.places.filter(function (p) { return p.kind === k; }); };
@@ -148,7 +148,7 @@
       h += h2(s.title, '#/city/' + g.id + '/idea', 'Читать') + '<p class="story">' + esc(s.lead) + '</p>';
       if ((s.items || []).length) h += strip(s.items.map(function (c) { return { img: 'img/' + g.id + '/' + c.photo, title: c.title, sub: c.tag, href: '#/city/' + g.id + '/idea' }; }));
     }
-    if (more.length) h += h2('Ещё рядом', '#/city/' + g.id + '/secret', 'Все') + strip(more.map(function (p) { return { img: 'img/' + g.id + '/' + p.photo, title: p.title, sub: p.local, href: placeHref(g, p) }; }));
+    if (more.length) h += h2('Ещё рядом', '#/city/' + g.id + '/secret', 'Все') + strip(more.map(function (p) { return { img: p.photo ? 'img/' + g.id + '/' + p.photo : '', title: p.title, sub: p.local, href: placeHref(g, p) }; }));
     h += h2('Весь гид') + '<div class="quick q3 small">' + [['main', 'info', 'Дорога'], ['tips', 'alert', 'Важно'], ['phr', 'chat', 'Фразы']].concat(g.tickets ? [['money', 'ticket', 'Билеты']] : []).map(function (x) { return '<a href="#/city/' + g.id + '/' + x[0] + '">' + I(x[1], 22, 1.8) + '<b>' + x[2] + '</b></a>'; }).join('') + '</div>';
     return h;
   }

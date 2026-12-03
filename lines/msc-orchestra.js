@@ -1,8 +1,8 @@
-// MSC Orchestra: места на лайнере. Расположение — по плану палуб CruiseDeckPlans (считано 03.12.2026).
+// MSC Orchestra: места на лайнере. Расположение — по официальной схеме палуб MSC (PDF, 2024).
 // Фото — официальные материалы MSC с диска PAC (img/orchestra, список в PHOTO-CREDITS.txt); где кадр уверенно не опознан, фото нет.
 // x: положение вдоль лайнера, 0 — нос, 1 — корма. cat: eat — поесть, bar — бары, rest — отдых, fun — развлечения, help — помощь.
 (window.APP_SHIPS = window.APP_SHIPS || {})['MSC Orchestra'] = {
-  source: 'Расположение — по плану палуб CruiseDeckPlans, фото — MSC Cruises. На борту ориентируйтесь на указатели у лифтов.',
+  source: 'Расположение — по официальной схеме палуб MSC Cruises (2024), фото — MSC Cruises. На борту ориентируйтесь на указатели у лифтов.',
   cover: 'img/orchestra/ship-sea.jpg',
   decks: [
     { n: 16, name: 'Sport' },

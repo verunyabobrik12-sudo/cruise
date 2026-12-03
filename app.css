@@ -585,3 +585,5 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 .dp-mark{position:absolute;border:3px solid #F59F43;border-radius:6px;box-shadow:0 0 0 4px rgba(245,159,67,.35);animation:dpp 1.4s ease-in-out 3}
 @keyframes dpp{50%{box-shadow:0 0 0 12px rgba(245,159,67,.15)}}
 .dp-found{color:var(--brown);font-weight:600}
+
+.sc.np i{display:block;aspect-ratio:4/3;border-radius:14px;background:linear-gradient(135deg,#0E4A4E,#042E61)}
