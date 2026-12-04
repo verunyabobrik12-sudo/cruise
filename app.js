@@ -261,7 +261,7 @@
     if (standalone()) return '';
     if (noOffline()) return '<section class="box warn"><h2>Откройте в ' + (IOS ? 'Safari' : 'Chrome') + '</h2><p>Сейчас приложение открыто внутри мессенджера или соцсети. Отсюда оно не сохранится в телефоне и без интернета не откроется.</p><p>' + (IOS ? 'Нажмите «…» или значок компаса и выберите «Открыть в Safari».' : 'Нажмите ⋮ и выберите «Открыть в Chrome» или «Открыть в браузере».') + '</p></section>';
     var how = IOS ? 'В Safari нажмите «Поделиться» (квадрат со стрелкой), затем «На экран “Домой”».' : 'В меню браузера (три точки) выберите «Установить приложение» или «Добавить на главный экран».';
-    return '<section class="box"><h2>Добавьте на экран телефона</h2><p>' + how + '</p><p><b>Потом откройте приложение с новой иконки, пока есть интернет</b>, дождитесь строки «Офлайн: всё скачано» и нажмите «Скачать карты».' + (IOS ? ' На iPhone иконка — отдельное приложение: что скачано в Safari, она не видит.' : '') + '</p></section>';
+    return '<section class="box"><h2>Добавьте на экран телефона</h2><p>' + how + ' <button type="button" class="lnk" data-inst>Как это сделать</button></p><p><b>Потом откройте приложение с новой иконки, пока есть интернет</b>, дождитесь строки «Офлайн: всё скачано» и нажмите «Скачать карты».' + (IOS ? ' На iPhone иконка — отдельное приложение: что скачано в Safari, она не видит.' : '') + '</p></section>';
   }
   function todayAfter() {
     var t = todayPort(), el = document.getElementById('nx'); if (!t || !el) return;
@@ -532,6 +532,52 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) checkTrip(); });
 
   // Обновления и офлайн-статус. Новая версия приложения ставится только по кнопке (чтобы время посадки не подменилось молча в поездке).
+  // ===== Окно «Добавьте на главный экран»: при открытии ссылки в браузере, не в установленном приложении =====
+  var instEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instEvt = e; var b = document.getElementById('in-go'); if (b) b.hidden = false; });
+  window.addEventListener('appinstalled', function () { closeInst(); });
+  function closeInst() { var m = document.getElementById('inst'); if (m) m.remove(); }
+  var SV_SHARE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  var SV_ADD = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  var SV_DOTS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  function instSheet(force) {
+    if (standalone() || document.getElementById('inst')) return;
+    // показываем один раз; потом — только по кнопке «Как это сделать» на главном экране
+    var seen = false; try { seen = !!localStorage.getItem('inst-seen'); localStorage.setItem('inst-seen', Date.now()); } catch (e) {}
+    if (seen && !force) return;
+    var st = function (n, html) { return '<li><i>' + n + '</i><span>' + html + '</span></li>'; }, body, act = '';
+    if (INAPP) {
+      body = '<h2>Откройте в ' + (IOS ? 'Safari' : 'Chrome') + '</h2><p>Сейчас ссылка открыта внутри мессенджера: отсюда приложение не сохранится и без интернета не откроется.</p><ol>' +
+        (IOS ? st(1, 'Нажмите «…» или значок компаса в углу экрана') + st(2, 'Выберите <b>«Открыть в Safari»</b>') : st(1, 'Нажмите ' + SV_DOTS + ' в углу экрана') + st(2, 'Выберите <b>«Открыть в Chrome»</b> или «в браузере»')) +
+        st(3, 'Там появится подсказка, как добавить на главный экран') + '</ol>';
+      act = '<button type="button" class="b1" id="in-copy">Скопировать ссылку</button>';
+    } else if (IOS) {
+      body = '<h2>Добавьте на экран «Домой»</h2><p>Так приложение будет работать в порту и на лайнере без интернета.</p><ol>' +
+        st(1, 'Нажмите <b>«Поделиться»</b> ' + SV_SHARE + ' внизу экрана. Нет такого значка — нажмите «…», затем «Поделиться»') +
+        st(2, 'Пролистайте вниз и выберите <b>«На экран „Домой“»</b> ' + SV_ADD) +
+        st(3, 'Нажмите <b>«Добавить»</b>') +
+        st(4, 'Откройте приложение <b>с новой иконки</b>, пока есть интернет, и дождитесь строки «Офлайн: всё скачано»') + '</ol>';
+    } else {
+      body = '<h2>Установите на телефон</h2><p>Так приложение будет работать в порту и на лайнере без интернета.</p><ol>' +
+        st(1, 'Нажмите ' + SV_DOTS + ' в правом верхнем углу браузера') +
+        st(2, 'Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>') +
+        st(3, 'Откройте приложение <b>с новой иконки</b>, пока есть интернет') + '</ol>';
+      act = '<button type="button" class="b1" id="in-go"' + (instEvt ? '' : ' hidden') + '>Установить</button>';
+    }
+    var m = document.createElement('div'); m.id = 'inst'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="in-bg"></div><section class="in-sh">' + body + act + '<button type="button" class="b2" id="in-later">Понятно</button></section>';
+    document.body.appendChild(m);
+    var bye = closeInst;
+    m.querySelector('.in-bg').onclick = bye; document.getElementById('in-later').onclick = bye;
+    var go = document.getElementById('in-go'); if (go) go.onclick = function () { if (!instEvt) return; instEvt.prompt(); instEvt.userChoice.then(function (r) { if (r.outcome === 'accepted') closeInst(); instEvt = null; }); };
+    var cp = document.getElementById('in-copy'); if (cp) cp.onclick = function () {
+      var u = location.origin + location.pathname;
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { cp.textContent = 'Скопировано — вставьте в ' + (IOS ? 'Safari' : 'Chrome'); }, function () { cp.textContent = u; });
+    };
+  }
+  window.AppInstall = instSheet;
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-inst]')) instSheet(true); });
+  setTimeout(function () { if (!/[?&]now=/.test(location.search)) instSheet(); }, 1200);
   var swWanted = false;
   function banner(html, id) {
     var b = document.getElementById(id); if (!b) { b = document.createElement('div'); b.id = id; b.className = 'h-banner'; document.body.appendChild(b); }

@@ -168,7 +168,8 @@
       chips(el, map);
       if (opts.cat) { map.jumpTo({ zoom: Math.max(cfg.zoom, 15.2) }); var cb = document.querySelector('#chips [data-c="' + opts.cat + '"]'); if (cb) { cb.click(); cb.parentNode.scrollLeft = cb.offsetLeft - 14; } }
       // Пеший маршрут гида: заранее построен по дорогам OSM и лежит в data/<город>.json (работает офлайн)
-      fetch('data/' + cfg.file + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+      // гида нет (порт Пирей, отель: noRoute) — файл не запрашиваем
+      (cfg.noRoute ? Promise.resolve(null) : fetch('data/' + cfg.file + '.json').then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })).then(function (g) {
         if (!g || !g.route || opts.toShip || opts.cat || cfg.noRoute) return;
         var add = function () {
           if (map.getSource('route')) return;

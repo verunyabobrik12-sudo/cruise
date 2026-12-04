@@ -702,3 +702,18 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 .cd-video video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}
 
 .mp-more summary{list-style:none;margin-top:12px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;box-shadow:0 0 0 1px var(--line);font-weight:600;color:var(--navy);cursor:pointer}.mp-more summary::-webkit-details-marker{display:none}.mp-more[open] summary{display:none}
+/* окно «Добавьте на главный экран» */
+#inst{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center}
+#inst .in-bg{position:absolute;inset:0;background:rgba(4,46,97,.45)}
+#inst .in-sh{position:relative;width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:22px 22px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:inUp .25s ease-out}
+@keyframes inUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#inst h2{font-size:21px;font-weight:600;margin:0 0 6px;color:var(--navy)}
+#inst p{margin:0 0 14px;font-size:15px;line-height:1.45;color:var(--mute)}
+#inst ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}
+#inst li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.4}
+#inst li i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--orange);color:var(--navy);font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+#inst li svg{vertical-align:-5px;color:#0A84FF}
+#inst .b1,#inst .b2{display:block;width:100%;min-height:50px;border:0;border-radius:14px;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+#inst .b1{background:var(--navy);color:#fff;margin-bottom:8px}
+#inst .b2{background:transparent;color:var(--navy);box-shadow:0 0 0 1px var(--line)}
+.box .lnk{border:0;background:none;padding:0;font:inherit;color:var(--navy);font-weight:600;text-decoration:underline;cursor:pointer}
