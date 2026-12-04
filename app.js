@@ -82,7 +82,7 @@
     var big = toLeave ? p.leave : s.boardTime;
     var st = { ok: 'var(--ok)', warn: 'var(--warn)', late: '#FF9A8C' }[s.level];
     var lh = Math.floor(s.leftMin / 60), lm = s.leftMin % 60;
-    var left = over ? '<b>' + esc(s.text) + '</b>' : 'Осталось <b>' + (lh ? lh + ' ч ' : '') + lm + ' мин</b>';
+    var left = over ? '<b>' + esc(D.contacts.guideRole === 'сопровождающий' ? s.text.replace('сопровождающей', 'сопровождающему') : s.text) + '</b>' : 'Осталось <b>' + (lh ? lh + ' ч ' : '') + lm + ' мин</b>';
     var short = over ? 'Время вышло' : s.text;
     var done = Math.round((1 - s.frac) * 1000) / 10;
     var from = s.phase === 'transit' ? p.leave + ' выезд' : (p.ashore || p.arrive) ? (p.ashore || p.arrive) + (p.kind === 'embark' ? ' в городе' : ' сход') : '';
@@ -207,6 +207,12 @@
       '<div class="hero-txt"><div class="d">' + esc(dayLine(t)) + '</div><h1>' + esc(city(t)) + '</h1><div class="t">' + esc(t.tag) + '</div></div></div>';
     h += tk + changeNote(t);
     var lang = langFor(t), acts = [];
+    var gone = t.depart && now() >= TC.at(t, t.depart, tzOf(t)); // лайнер ушёл: вечер на борту
+    if (gone) {
+      h += (t.evening ? tipsBox({ tips: t.evening }, 'Сегодня вечером') : '') + tomorrowCard(t) + EX.tiles([['#/plan', 'ship', 'Схема палуб'], ['#/decks/eat', 'eat', 'Рестораны'], ['#/decks/fun', 'star', 'Шоу и развлечения']]);
+      if (MI) h += MI.planBlock(t);
+      return h + shipCta('сигналы тревоги, оплата, правила') + dlHtml();
+    }
     if (t.kind === 'sea') acts = [['#/plan', 'ship', 'Схема палуб'], ['#/decks/eat', 'eat', 'Рестораны'], ['#/decks/rest', 'star', 'Бассейны']];
     else {
       if (window.APP_MAPS[t.id]) acts.push(['#/map/' + t.id, 'map', 'Карта города']);
@@ -216,11 +222,17 @@
     h += EX.tiles(acts) + nearCta(t);
     h += '<div id="nx"></div>';
     if (MI) h += MI.planBlock(t);
-    if (!tk) h += factsCard(t);
+    if (!tk) h += (t.kind === 'sea' ? tomorrowCard(t) : '') + factsCard(t);
     h += tipsBox(t, 'Важно сегодня', 2);
     if (t.kind === 'embark' && OB) h += OB.embarkBox() + shipCta('сигналы тревоги, оплата, правила');
     if (t.kind === 'disembark') h += byeHtml();
     return h + dlHtml();
+  }
+  // Вечер после отплытия и день в море: что завтра
+  function tomorrowCard(t) {
+    var i = D.ports.indexOf(t), n = D.ports[i + 1]; if (!n || t.kind === 'disembark') return '';
+    var when = n.kind === 'disembark' ? 'лайнер приходит в ' + n.arrive : n.kind === 'sea' ? 'день в море' : n.ashore ? 'сход около ' + n.ashore + ', на борту до ' + n.onboard : '';
+    return HP.link('#/port/' + n.id, 'clock', 'Завтра: ' + city(n), when);
   }
   function byeHtml() {
     var b = D.brand; if (!b) return '';

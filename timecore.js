@@ -27,6 +27,8 @@
     var day0 = at(p, '00:00', tz);
     if (nowMs < day0 || nowMs >= day0 + DAY) return null; // таймер только в день стоянки
     var boardMs = at(p, board, tz), leaveMs = p.leave ? at(p, p.leave, tz) : 0;
+    // Лайнер ушёл — все на борту, красный экран до утра не нужен
+    if (p.depart ? nowMs >= at(p, p.depart, tz) : nowMs >= boardMs + 3 * 3600000) return null;
     var isDeadline = !p.onboard && !!p.deadline;
     var base = { boardTime: board, leaveTime: p.leave || null, isDeadline: isDeadline };
     function lvl(ms) { return ms > 60 * MIN ? 'ok' : ms > 20 * MIN ? 'warn' : 'late'; }
@@ -38,7 +40,7 @@
       base.tgtMs = tgtMs;
       return base;
     }
-    if (nowMs >= boardMs) return mk('over', 'late', isDeadline ? 'Время выезда прошло — звоните сопровождающей' : 'Время вышло — звоните сопровождающей', boardMs, boardMs - MIN);
+    if (nowMs >= boardMs) return mk('over', 'late', isDeadline ? 'Время выезда прошло — звоните сопровождающей' : 'Не на борту? Звоните сопровождающей', boardMs, boardMs - MIN);
     var from = at(p, p.ashore || p.arrive || '00:00', tz);
     if (leaveMs && nowMs < leaveMs) {
       var l = lvl(leaveMs - nowMs);

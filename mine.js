@@ -20,11 +20,11 @@
       list.map(function (x) { return '<li><b>' + esc(x.t || '—') + '</b><span>' + esc(x.txt) + '</span><button type="button" data-mp-del="' + p.date + '|' + x.id + '" aria-label="Удалить">×</button></li>'; }).join('');
     return '<section class="mp" data-mp-date="' + p.date + '">' +
       '<div class="mp-h"><h2>' + (full ? esc(p.label) : 'Мой план на день') + '</h2>' + (full ? '' : '<a href="#/mine">Все дни</a>') + '</div>' + '<a class="mp-dict" href="#/daily">Программа MSC на английском? Словарь →</a>' +
-      (rows ? '<ul class="mp-list">' + rows + '</ul>' : '<p class="mp-empty">Пока пусто. Запишите, что не хотите пропустить: время шоу, спа, встречу с группой — и оно будет на экране «Сегодня».</p>') +
-      '<form class="mp-add" data-mp-add="' + p.date + '"><div class="mp-lbl">Добавить в план</div>' +
+      (rows ? '<ul class="mp-list">' + rows + '</ul>' : '<p class="mp-empty">Запишите время шоу, ужина или встречи с группой — оно появится здесь.</p>') +
+      (full ? '' : '<details class="mp-more"><summary>+ Добавить в план</summary>') + '<form class="mp-add" data-mp-add="' + p.date + '">' + (full ? '<div class="mp-lbl">Добавить в план</div>' : '') +
       '<div class="mp-pre"><span>Выберите или напишите своё:</span>' + PRESETS.map(function (t) { return '<button type="button" data-mp-pre="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' +
       '<div class="mp-row"><label><span>Во сколько</span><input type="time"></label><label><span>Что</span><input type="text" maxlength="60" placeholder="Например: шоу в театре"></label></div>' +
-      '<button type="submit" class="mp-go">Добавить</button></form></section>';
+      '<button type="submit" class="mp-go">Добавить</button></form>' + (full ? '' : '</details>') + '</section>';
   }
   function minePage() {
     var dn = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'], mn = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
