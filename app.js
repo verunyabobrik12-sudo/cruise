@@ -190,7 +190,9 @@
   }
   function factsCard(p) { return (p.facts || []).length ? '<div class="card facts kv">' + p.facts.map(function (f) { return '<div class="row"><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' : ''; }
 
-  var OB = window.Onboard, HP = window.Help, EX = window.Explore, MI = window.Mine;
+  var OB = window.Onboard, HP = window.Help, EX = window.Explore, MI = window.Mine, HT = window.Hotel;
+  // Отель: плитка в день ночёвки, ссылка — утром дня посадки (тот же отель, до трансфера)
+  function hotelCta(p) { if (!HT || !HT.has(p.id) || p.hotel) return ''; var o = byId(HT.href(p.id).split('/')[2]).hotel; return HP.link(HT.href(p.id), 'pin', 'Отель ' + esc(o.name), 'завтрак, выезд из номера до 12:00, что рядом'); }
   function shipCta(sub) { return OB ? '<a class="cta" href="#/ship">' + I('ship', 24, 1.8) + '<span><b>Всё о лайнере</b><small>' + sub + '</small></span>' + I('arrow', 20, 2) + '</a>' : ''; }
   function prepCta() {
     var c = OB && OB.prepStatus(); if (!c) return '';
@@ -217,9 +219,10 @@
     else {
       if (window.APP_MAPS[t.id]) acts.push(['#/map/' + t.id, 'map', 'Карта города']);
       acts.push(['#/port/' + t.id, 'see', 'Что посмотреть'], ['#/show/' + lang, 'chat', 'Фразы']);
+      if (t.hotel && HT) acts.push([HT.href(t.id), 'pin', 'Отель']);
       if (t.kind === 'embark') acts.push(['#/plan', 'ship', 'Схема палуб']);
     }
-    h += EX.tiles(acts) + nearCta(t);
+    h += EX.tiles(acts) + hotelCta(t) + nearCta(t);
     h += '<div id="nx"></div>';
     if (MI) h += MI.planBlock(t);
     if (!tk) h += (t.kind === 'sea' ? tomorrowCard(t) : '') + factsCard(t);
@@ -323,8 +326,10 @@
       acts.push(['#/map/' + p.id, 'map', 'Карта']);
       if (HP.hasNear(p)) acts.push(['#/near/' + p.id, 'pin', 'Рядом со мной']);
       acts.push(['#/show/' + langFor(p), 'chat', 'Фразы']);
+      if (p.hotel && HT) acts.push([HT.href(p.id), 'pin', 'Отель']);
     }
     if (acts.length) h += EX.tiles(acts);
+    h += hotelCta(p);
     h += '<div id="gx"></div>';
     h += tipsBox(p, 'Важно', 9);
     if (p.phrase) h += '<div class="pad"><h2 class="sh3">' + (p.deadline ? 'Как доехать в аэропорт' : 'Как вернуться к лайнеру') + '</h2>' + phraseHtml(p) + '</div>';
@@ -490,6 +495,7 @@
     else if (r === 'map') { html = mapPage(parts[1], parts[2], parts[3]); tab = parts[3] === 'ship' || parts[3] === 'health' ? 'help' : 'maps'; }
     else if (r === 'ship' && OB) { html = OB.ship(); tab = 'ship'; }
     else if (r === 'prep' && OB) { html = OB.prep(); }
+    else if (r === 'hotel' && HT && HT.has(parts[1])) { html = HT.page(parts[1]); tab = 'days'; }
     else if (r === 'mine' && MI) { html = MI.minePage(); tab = 'ship'; }
     else if (r === 'spend' && MI) { html = MI.spendPage(); tab = 'ship'; }
     else if (r === 'daily' && window.Daily) { html = window.Daily.page(); tab = 'ship'; }

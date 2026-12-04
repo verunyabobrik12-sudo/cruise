@@ -729,3 +729,18 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 .pl-acts{margin-top:16px}
 .pl-h{margin:28px 18px 4px;font-size:20px;font-weight:600;color:var(--navy)}
 .st-hero .hero-txt .t{font-size:14px;opacity:.9;margin-top:2px}
+/* Экран «Отель» (hotel.js) */
+.ht-cover{margin:12px 16px 0}
+.ht-cover img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;display:block}
+.ht-cover figcaption{margin-top:8px;font-size:14px;color:var(--mute);line-height:1.4}
+.ht-acts{display:grid;grid-template-columns:3fr 2fr;gap:10px;padding:14px 16px 0}
+.ht-acts .btn:not(.call){background:var(--soft);color:var(--navy)}
+.ht-addr{margin:12px 16px 0;font-size:15px;line-height:1.45}
+.ht-addr a{color:var(--navy);font-weight:600}
+.ht-dial{justify-content:flex-start;align-items:center}
+.ht-dial i{flex:none;width:52px;height:52px;border-radius:14px;background:var(--navy);color:#fff;font-style:normal;font-size:22px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.ht-dial span,.ht-near span{display:flex;flex-direction:column;gap:2px}
+.ht-dial b,.ht-near b{text-align:left;max-width:none;font-weight:600}
+.ht-near{justify-content:flex-start;align-items:flex-start}
+.ht-near .i{flex:none;margin-top:2px;color:var(--navy)}
+.ht-shelf .sc{width:72%}
