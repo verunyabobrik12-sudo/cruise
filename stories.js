@@ -223,5 +223,29 @@ Object.assign(window.APP_STORIES, {
       '<div class="pad gap" style="margin-top:18px">' + (p.lat ? '<a class="btn" href="#/map/' + g.id + '/0/to/' + p.id + '">Дорога пешком</a>' : '') + '<a class="btn ghost" href="' + back + '">О месте: время, билеты</a></div>' +
       '<p class="note pad">Легенды — это легенды: их рассказывают, но доказать нельзя.</p>';
   }
-  window.Stories = { has: function (g, id) { return !!get(g, id); }, page: page };
+  // ===== Единый экран места: #/place/<гид>/<место | dish-N> — фото, время и цена, описание, легенды, дорога =====
+  function find(g, id) {
+    var m = /^dish-(\d+)$/.exec(id || ''), d = m && (g.dishes || [])[+m[1]];
+    if (d) return { id: id, kind: 'dish', title: d.title, local: d.local, text: d.text, photo: d.photo };
+    return g.places.filter(function (x) { return x.id === id; })[0];
+  }
+  function backHref(g) {
+    var P = window.APP_DATA.ports, gid = function (p) { return p.id === 'istanbul-hotel' ? 'istanbul' : p.id; };
+    var t = P.filter(function (p) { return gid(p) === g.id; });
+    return '#/port/' + ((t[1] || t[0] || {}).id || g.id);
+  }
+  function place(g, id) {
+    var p = find(g, id); if (!p) return '';
+    var s = p.kind === 'dish' ? null : get(g.id, p.id), back = backHref(g);
+    var meta = [p.time && ['По плану', p.time], p.walk && ['Дорога', p.walk], p.price && ['Вход', p.price]].filter(Boolean);
+    return '<div class="hero sec st-hero">' + (p.photo ? '<img src="img/' + g.id + '/' + esc(p.photo) + '" alt="">' : '') +
+      '<a class="rb" href="' + back + '" data-back aria-label="Назад">‹</a><div class="hero-txt"><div class="d">' + esc(g.city || '') + (p.n ? ' · точка ' + esc(p.n) : '') + '</div><h1>' + esc(p.title) + '</h1>' + (p.local ? '<div class="t">' + esc(p.local) + '</div>' : '') + '</div></div>' +
+      (meta.length ? '<div class="pl-meta">' + meta.map(function (m) { return '<div><span>' + m[0] + '</span><b>' + esc(m[1]) + '</b></div>'; }).join('') + '</div>' : '') +
+      '<p class="pl-text">' + esc(p.text) + '</p>' +
+      (p.lat ? '<div class="pad gap pl-acts"><a class="btn" href="#/map/' + g.id + '/0/to/' + p.id + '">Дорога пешком</a><a class="btn ghost" href="#/map/' + g.id + '">На карте</a></div>' : '') +
+      (s ? '<h2 class="pl-h">Истории и легенды</h2><p class="st-hook">' + esc(s.hook) + '</p>' +
+        s.parts.map(function (x) { return '<section class="st-part st-' + x[0] + '"><span>' + LBL[x[0]] + '</span><p>' + esc(x[1]) + '</p></section>'; }).join('') +
+        '<p class="note pad">Легенды — это легенды: их рассказывают, но доказать нельзя.</p>' : '');
+  }
+  window.Stories = { has: function (g, id) { return !!get(g, id); }, page: page, place: place };
 })();

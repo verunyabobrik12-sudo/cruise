@@ -23,7 +23,7 @@
     var meta = [p.time, p.walk, p.price].filter(Boolean).map(esc).join(' · ');
     return '<article class="pc" id="pl-' + p.id + '">' + (p.photo ? '<div class="pc-ph">' + img(g, p.photo) + (p.n ? '<i>' + p.n + '</i>' : '') + '</div>' : '') +
       '<div class="pc-in"><b>' + esc(p.title) + '</b><small>' + esc(p.local) + '</small>' + (meta ? '<div class="meta">' + meta + '</div>' : '') + '<p>' + esc(p.text) + '</p>' +
-      (window.Stories && window.Stories.has(g.id, p.id) ? '<a class="st-btn" href="#/story/' + g.id + '/' + p.id + '"><i>✦</i><span><b>Истории и легенды</b><small>Легенды и факты о месте</small></span></a>' : '') + '<div class="acts">' + (p.lat ? '<a class="mini" href="#/map/' + (g.id === 'istanbul' ? 'istanbul' : g.id) + '/0/to/' + p.id + '">Дорога пешком</a><a class="mini" href="#/map/' + g.id + '">На карте</a>' : '') + '</div></div></article>';
+      (window.Stories && window.Stories.has(g.id, p.id) ? '<a class="st-btn" href="#/place/' + g.id + '/' + p.id + '"><i>✦</i><span><b>Истории и легенды</b><small>Легенды и факты о месте</small></span></a>' : '') + '<div class="acts">' + (p.lat ? '<a class="mini" href="#/map/' + (g.id === 'istanbul' ? 'istanbul' : g.id) + '/0/to/' + p.id + '">Дорога пешком</a><a class="mini" href="#/map/' + g.id + '">На карте</a>' : '') + '</div></div></article>';
   }
   // Фото для шапки раздела
   function secPhoto(g, id) {
@@ -79,7 +79,7 @@
   function note(n) { return '<div class="g-tip">' + I('alert', 20, 1.8) + '<div><b>' + esc(n.h) + '</b><span>' + esc(n.x) + '</span></div></div>'; }
 
   function pillsHtml(g, cur) {
-    return '<nav class="pills" aria-label="Разделы гида">' + sections(g).filter(function (s) { return s.id !== 'day'; }).map(function (s) {
+    return '<nav class="pills" aria-label="Разделы гида">' + sections(g).filter(function (s) { return ['day', 'see', 'eat', 'secret'].indexOf(s.id) < 0; }).map(function (s) {
       var on = s.id === cur;
       return '<a' + (on ? ' class="on" aria-current="page"' : '') + ' href="#/city/' + g.id + '/' + s.id + '">' + esc(s.short || s.title) + '</a>';
     }).join('') + '</nav>';

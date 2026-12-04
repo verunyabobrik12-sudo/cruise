@@ -144,12 +144,12 @@
     st.textContent = (inCity ? 'Сначала ближайшие.' : near.pos ? 'Вы сейчас не в этом городе: порядок как в гиде.' : near.failed ? 'GPS не отвечает: порядок как в гиде.' : 'Ищу вас по GPS…') + ' Были: ' + done + ' из ' + list.length + '.';
     var card = function (x) {
       var p = x.p, was = !!seen[near.guide + ':' + p.id];
-      return '<article class="np' + (was ? ' was' : '') + '"><a class="np-top" href="#/city/' + near.guide + '/' + section(p.kind) + '/' + p.id + '"><img src="img/' + near.guide + '/' + esc(p.photo) + '" alt="" loading="lazy"><span><b>' + esc(p.title) + '</b>' +
+      return '<article class="np' + (was ? ' was' : '') + '"><a class="np-top" href="#/place/' + near.guide + '/' + p.id + '"><img src="img/' + near.guide + '/' + esc(p.photo) + '" alt="" loading="lazy"><span><b>' + esc(p.title) + '</b>' +
         (inCity ? '<em>' + far(x.d) + ' по прямой</em>' : '') + '<small>' + (p.kind === 'eat' || p.kind === 'food' ? 'Поесть' : 'Посмотреть') + ' · подробнее</small></span></a>' +
         '<div class="np-act">' + (p.lat ? '<a href="#/map/' + near.map + '/0/to/' + p.id + '">' + I('walk', 18, 2) + 'Дорога пешком</a>' : '') + '<button type="button" data-seen="' + near.guide + ':' + p.id + '" aria-pressed="' + was + '">' + I('check', 18, 2.4) + (was ? 'Были' : 'Отметить') + '</button></div></article>';
     };
     var other = near.places.filter(function (x) { return !x.lat; });
-    el.innerHTML = list.map(card).join('') + (other.length ? '<div class="lbl">Ещё из гида</div><div class="says">' + other.map(function (p) { return '<a class="say" href="#/city/' + near.guide + '/' + section(p.kind) + '/' + p.id + '"><span><b>' + esc(p.title) + '</b><small>' + esc(p.local) + '</small></span>' + I('arrow', 18, 2) + '</a>'; }).join('') + '</div>' : '');
+    el.innerHTML = list.map(card).join('') + (other.length ? '<div class="lbl">Ещё из гида</div><div class="says">' + other.map(function (p) { return '<a class="say" href="#/place/' + near.guide + '/' + p.id + '"><span><b>' + esc(p.title) + '</b><small>' + esc(p.local) + '</small></span>' + I('arrow', 18, 2) + '</a>'; }).join('') + '</div>' : '');
   }
   function nearInit(portId) {
     var gid = guideId(portId);

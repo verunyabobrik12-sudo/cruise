@@ -148,7 +148,7 @@
       return g.plan.map(function (s) {
         var pl = s.place && g.places.filter(function (x) { return x.id === s.place; })[0];
         return { t: s.t, title: s.title.replace(/^\d+\.\s*/, ''), note: s.note, kind: s.kind, photo: pl ? 'img/' + g.id + '/' + pl.photo : '',
-          href: pl ? '#/city/' + g.id + '/' + (pl.kind === 'see' ? 'see' : pl.kind === 'secret' ? 'secret' : 'eat') + '/' + pl.id : '' };
+          href: pl ? '#/place/' + g.id + '/' + pl.id : '' };
       });
     }).catch(function () { return simplePlan(p); });
     return Promise.resolve(simplePlan(p));
@@ -495,10 +495,10 @@
     else if (r === 'daily' && window.Daily) { html = window.Daily.page(); tab = 'ship'; }
     else if (r === 'card' && window.Daily) { html = window.Daily.card(); tab = 'ship'; }
     else if (r === 'decks' && window.Decks) { html = window.Decks.page(parts[1]); tab = 'ship'; }
-    else if (r === 'city' || r === 'story') { html = '<p class="note pad" style="padding-top:20px">Загружаю гид…</p>'; tab = 'days'; }
+    else if (r === 'city' || r === 'story' || r === 'place') { html = '<p class="note pad" style="padding-top:20px">Загружаю гид…</p>'; tab = 'days'; }
     else html = today();
     app.innerHTML = html; window.scrollTo(0, 0); setNav(tab);
-    if (r === 'story') { var sh = location.hash; window.MusicaGuide.data(parts[1]).then(function (g) { var p = g.places.filter(function (x) { return x.id === parts[2]; })[0]; if (location.hash === sh && p) { app.innerHTML = window.Stories.page(g, p); typo(app); window.scrollTo(0, 0); } }); }
+    if (r === 'story' || r === 'place') { var sh = location.hash; window.MusicaGuide.data(parts[1]).then(function (g) { var h = window.Stories.place(g, parts[2]); if (location.hash === sh && h) { app.innerHTML = h; typo(app); window.scrollTo(0, 0); } }); }
     if (r === 'city') { var hh = location.hash; window.MusicaGuide.html(parts[1], D.ports, parts[2]).then(function (g) { if (location.hash === hh) { app.innerHTML = g; typo(app); openPlace(parts[3]); } }); }
     if (r === 'port') portAfter(parts[1]);
     if (r === '') todayAfter();
@@ -525,7 +525,18 @@
   function net() { var n = document.querySelector('[data-net]'); if (n) n.outerHTML = netChip(); }
   window.addEventListener('online', net); window.addEventListener('offline', net);
   Array.prototype.forEach.call(document.querySelectorAll('.nav [data-ico]'), function (b) { b.insertAdjacentHTML('afterbegin', I(b.getAttribute('data-ico'), 23, 1.9)); });
-  window.addEventListener('hashchange', route);
+  // Переход по ссылке — экран сверху; «назад» (кнопка в приложении или телефона) — туда же, где были в списке
+  var navs = 0, scrollMem = {}, lastY = 0, curHash = location.hash, viaLink = false;
+  window.addEventListener('scroll', function () { lastY = window.scrollY; }, { passive: true });
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && !a.hasAttribute('data-back')) viaLink = true; }, true);
+  window.addEventListener('hashchange', function () {
+    scrollMem[curHash] = lastY; curHash = location.hash;
+    var back = !viaLink, y = scrollMem[curHash]; viaLink = false; navs++;
+    route();
+    if (back && y) [0, 350, 900].forEach(function (ms) { setTimeout(function () { if (location.hash === curHash) window.scrollTo(0, y); }, ms); });
+  });
+  // «Назад» на экране места: туда, откуда пришли; если открыли по ссылке — на страницу порта
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-back]'); if (a && navs > 0) { e.preventDefault(); history.back(); } });
   route();
   checkTrip();
   window.addEventListener('online', checkTrip);

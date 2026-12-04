@@ -127,7 +127,7 @@
 
   // ===== страница дня: содержимое гида прямо на ней =====
   function sec(k) { return k === 'see' ? 'see' : k === 'secret' ? 'secret' : 'eat'; }
-  function placeHref(g, p) { return '#/city/' + g.id + '/' + sec(p.kind) + '/' + p.id; }
+  function placeHref(g, p) { return '#/place/' + g.id + '/' + p.id; }
   function h2(t, href, more) { return '<div class="sh2"><h2>' + esc(t) + '</h2>' + (href ? '<a href="' + href + '">' + more + '</a>' : '') + '</div>'; }
   function big(g, list) {
     return '<div class="bigs">' + list.map(function (p) { return '<a href="' + placeHref(g, p) + '"><img src="img/' + g.id + '/' + esc(p.photo) + '" alt="" loading="lazy"><span>' + (p.n ? '<i>' + p.n + '</i>' : '') + '<b>' + esc(p.title) + '</b><small>' + esc(p.local) + '</small></span>' + (window.Stories && window.Stories.has(g.id, p.id) ? '<em class="st-tag">✦ Есть история</em>' : '') + '</a>'; }).join('') + '</div>';
@@ -139,18 +139,18 @@
     var P = function (k) { return g.places.filter(function (p) { return p.kind === k; }); };
     var see = g.places.filter(function (p) { return p.kind !== 'secret'; }), more = P('secret'), s = g.signature, h = '';
     if (evening && g.evening) {
-      h += h2(g.evening.title) + planBlock + h2('Куда пойти', '#/city/' + g.id + '/see', 'Весь гид') + big(g, see);
+      h += h2(g.evening.title) + planBlock + h2('Куда пойти') + big(g, see);
       return h;
     }
     if (g.lead) h += '<p class="story first">' + esc(g.lead) + '</p>';
-    h += h2('Что посмотреть', '#/city/' + g.id + '/see', 'Списком') + big(g, see);
+    h += h2('Что посмотреть') + big(g, see);
     if (planBlock) h += h2('План дня') + planBlock;
-    if (g.dishes && g.dishes.length) h += h2('Что попробовать', '#/city/' + g.id + '/eat', 'Все') + strip(g.dishes.map(function (d) { return { img: 'img/' + g.id + '/' + d.photo, title: d.title, sub: d.local, href: '#/city/' + g.id + '/eat' }; }));
+    if (g.dishes && g.dishes.length) h += h2('Что попробовать') + strip(g.dishes.map(function (d, i) { return { img: 'img/' + g.id + '/' + d.photo, title: d.title, sub: d.local, href: '#/place/' + g.id + '/dish-' + i }; }));
     if (s) {
       h += h2(s.title, '#/city/' + g.id + '/idea', 'Читать') + '<p class="story">' + esc(s.lead) + '</p>';
       if ((s.items || []).length) h += strip(s.items.map(function (c) { return { img: 'img/' + g.id + '/' + c.photo, title: c.title, sub: c.tag, href: '#/city/' + g.id + '/idea' }; }));
     }
-    if (more.length) h += h2('Ещё рядом', '#/city/' + g.id + '/secret', 'Все') + strip(more.map(function (p) { return { img: p.photo ? 'img/' + g.id + '/' + p.photo : '', title: p.title, sub: p.local, href: placeHref(g, p) }; }));
+    if (more.length) h += h2('Ещё рядом') + strip(more.map(function (p) { return { img: p.photo ? 'img/' + g.id + '/' + p.photo : '', title: p.title, sub: p.local, href: placeHref(g, p) }; }));
     h += h2('Весь гид') + '<div class="quick q3 small">' + [['main', 'info', 'Дорога'], ['tips', 'alert', 'Важно'], ['phr', 'chat', 'Фразы']].concat(g.tickets ? [['money', 'ticket', 'Билеты']] : []).map(function (x) { return '<a href="#/city/' + g.id + '/' + x[0] + '">' + I(x[1], 22, 1.8) + '<b>' + x[2] + '</b></a>'; }).join('') + '</div>';
     return h;
   }

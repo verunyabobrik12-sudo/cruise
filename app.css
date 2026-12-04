@@ -721,3 +721,11 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 #inst .in-why{color:var(--navy);font-weight:600;background:#FDEBD3;border-radius:12px;padding:10px 12px}
 #inst .in-why svg{vertical-align:-5px}
 #inst [hidden]{display:none!important}
+/* экран места */
+.pl-meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 14px 0}
+.pl-meta div{flex:1 1 30%;min-width:96px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:10px 12px}
+.pl-meta span{display:block;font-size:12px;color:var(--mute)}.pl-meta b{font-size:15px;font-weight:600}
+.pl-text{margin:16px 18px 0;font-size:17px;line-height:1.5}
+.pl-acts{margin-top:16px}
+.pl-h{margin:28px 18px 4px;font-size:20px;font-weight:600;color:var(--navy)}
+.st-hero .hero-txt .t{font-size:14px;opacity:.9;margin-top:2px}
