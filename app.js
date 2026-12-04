@@ -562,14 +562,25 @@
         st(1, 'Нажмите ' + SV_DOTS + ' в правом верхнем углу браузера') +
         st(2, 'Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>') +
         st(3, 'Откройте приложение <b>с новой иконки</b>, пока есть интернет') + '</ol>';
-      act = '<button type="button" class="b1" id="in-go"' + (instEvt ? '' : ' hidden') + '>Установить</button>';
+      act = '<p class="in-why" id="in-why" hidden>Этот браузер не ставит приложение кнопкой — сделайте по шагам выше через меню ' + SV_DOTS + '. Если пункта «Установить» нет, подойдёт «Добавить на главный экран».</p><button type="button" class="b1" id="in-go">Установить</button>';
     }
     var m = document.createElement('div'); m.id = 'inst'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
     m.innerHTML = '<div class="in-bg"></div><section class="in-sh">' + body + act + '<button type="button" class="b2" id="in-later">Понятно</button></section>';
     document.body.appendChild(m);
     var bye = closeInst;
     m.querySelector('.in-bg').onclick = bye; document.getElementById('in-later').onclick = bye;
-    var go = document.getElementById('in-go'); if (go) go.onclick = function () { if (!instEvt) return; instEvt.prompt(); instEvt.userChoice.then(function (r) { if (r.outcome === 'accepted') closeInst(); instEvt = null; }); };
+    var go = document.getElementById('in-go'), manual = function () {
+      // браузер не дал поставить кнопкой (Samsung, Яндекс, телефон без Google, окно уже отклоняли) — показываем путь через меню
+      var ol = document.querySelector('#inst ol'); if (ol) { ol.classList.add('in-hl'); ol.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      if (go) { go.hidden = true; }
+      var p = document.getElementById('in-why'); if (p) p.hidden = false;
+    };
+    if (go) go.onclick = function () {
+      if (!instEvt) return manual();
+      var ev = instEvt; instEvt = null;
+      try { ev.prompt(); } catch (e) { return manual(); }
+      ev.userChoice.then(function (r) { if (r.outcome === 'accepted') closeInst(); else manual(); }, manual);
+    };
     var cp = document.getElementById('in-copy'); if (cp) cp.onclick = function () {
       var u = location.origin + location.pathname;
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { cp.textContent = 'Скопировано — вставьте в ' + (IOS ? 'Safari' : 'Chrome'); }, function () { cp.textContent = u; });

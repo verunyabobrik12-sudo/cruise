@@ -717,3 +717,7 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 #inst .b1{background:var(--navy);color:#fff;margin-bottom:8px}
 #inst .b2{background:transparent;color:var(--navy);box-shadow:0 0 0 1px var(--line)}
 .box .lnk{border:0;background:none;padding:0;font:inherit;color:var(--navy);font-weight:600;text-decoration:underline;cursor:pointer}
+#inst ol.in-hl{background:#FDEBD3;border-radius:14px;padding:12px;margin-left:-12px;margin-right:-12px}
+#inst .in-why{color:var(--navy);font-weight:600;background:#FDEBD3;border-radius:12px;padding:10px 12px}
+#inst .in-why svg{vertical-align:-5px}
+#inst [hidden]{display:none!important}
