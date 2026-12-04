@@ -7,7 +7,14 @@
   function tel(p) { return String(p).replace(/[^\d+]/g, ''); }
   function nice(p) { var d = tel(p); return /^\+90\d{10}$/.test(d) ? '+90 ' + d.slice(3, 6) + ' ' + d.slice(6, 9) + ' ' + d.slice(9, 11) + ' ' + d.slice(11) : p; }
   function sh2(t) { return '<div class="sh2"><h2>' + esc(t) + '</h2></div>'; }
-  var ICO = { eat: 'eat', bus: 'bus' };
+  // Лиры → примерно евро: до 10 € — с шагом 0,5, дороже — целыми
+  function eur(tl, rate) {
+    if (!rate) return '';
+    var one = function (x) { var e = x / rate; e = e < 10 ? Math.max(0.5, Math.round(e * 2) / 2) : Math.round(e); return String(e).replace('.', ','); };
+    var a = String(tl).split(/[–-]/).map(function (x) { return one(+x.replace(/\s/g, '')); });
+    return '≈ ' + (a[0] === a[1] || a.length < 2 ? a[0] : a[0] + '–' + a[1]) + ' €';
+  }
+  function priceRow(r, rate) { return '<div class="row ht-price"><span>' + esc(r[0]) + '</span><b>' + eur(r[1], rate) + '<small>' + esc(r[1]) + ' ₺</small></b></div>'; }
 
   // День, к которому привязан отель: свой id или ближайший предыдущий день с отелем (день посадки — утро в том же отеле)
   function hotelDay(id) {
@@ -34,10 +41,13 @@
 
     if (o.dial && o.dial.length) h += sh2('Телефон в номере') + '<div class="pad"><div class="card">' + o.dial.map(function (r) { return '<div class="row ht-dial"><i>' + esc(r[0]) + '</i><span><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span></div>'; }).join('') + '</div></div>';
 
-    if (o.prices) h += sh2(o.prices.title) + '<div class="pad"><div class="card">' + o.prices.rows.map(function (r) { return '<div class="row"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + ' ₺</b></div>'; }).join('') + '</div><p class="note">' + esc(o.prices.note) + (o.cafe ? ' ' + esc(o.cafe) : '') + '</p></div>';
+    var rate = o.eur && o.eur.rate;
+    if (o.prices) h += sh2(o.prices.title) + '<div class="pad"><div class="card">' + o.prices.rows.concat(o.cafe || []).map(function (r) { return priceRow(r, rate); }).join('') + '</div><p class="note">' + esc(o.prices.note) + (o.eur ? ' ' + esc(o.eur.note) : '') + '</p></div>';
 
-    if (o.near && o.near.length) h += sh2('Рядом с отелем') + '<div class="pad"><div class="card">' + o.near.map(function (r) { return '<div class="row ht-near">' + I(ICO[r[2]] || 'pin', 22, 1.8) + '<span><b>' + esc(r[0]) + '</b><small>' + esc(r[1]) + '</small></span></div>'; }).join('') + '</div>' +
-      '<p class="note">Минуты — пешком по улицам. Часы работы магазинов и аптек проверяйте на месте.</p></div>';
+    if (o.near && o.near.length) h += sh2('Рядом с отелем') +
+      (o.nearMap ? '<a class="ht-map" href="' + esc(o.map || '#') + '"><img src="' + esc(o.nearMap) + '" alt="Схема: отель, магазины, аптека, метро и трамвай рядом" loading="lazy"><span>' + I('map', 18, 2) + 'Открыть карту — работает без интернета</span></a>' : '') +
+      '<div class="pad"><div class="card">' + o.near.map(function (r) { return '<div class="row ht-near">' + (r[3] ? '<i class="ht-l">' + esc(r[3]) + '</i>' : '') + I(r[2] || 'pin', 22, 1.8) + '<span><b>' + esc(r[0]) + '</b><small>' + esc(r[1]) + '</small></span></div>'; }).join('') + '</div>' +
+      '<p class="note">Буквы — как на схеме. Минуты — пешком по улицам. Часы работы магазинов и аптек проверяйте на месте.</p></div>';
 
     if (o.transit && o.transit.length) h += sh2('Как ездить') + o.transit.map(function (r) { return '<section class="box"><h2>' + esc(r[0]) + '</h2><p>' + esc(r[1]) + '</p></section>'; }).join('');
     return h;

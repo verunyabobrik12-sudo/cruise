@@ -744,3 +744,11 @@ p,li,small,.ob-r span,.kv b,.intro{text-wrap:pretty}
 .ht-near{justify-content:flex-start;align-items:flex-start}
 .ht-near .i{flex:none;margin-top:2px;color:var(--navy)}
 .ht-shelf .sc{width:72%}
+.ht-price b{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.ht-price b small{white-space:nowrap;font-weight:400;font-size:13px;color:var(--mute)}
+.ht-map{display:block;margin:12px 16px 0;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line);text-decoration:none;color:var(--navy)}
+.ht-map img{width:100%;display:block}
+.ht-map span{display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:15px;font-weight:600}
+.ht-near{position:relative}
+.ht-l{flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.ht-near .ht-l+.i{display:none}

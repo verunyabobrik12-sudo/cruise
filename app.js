@@ -192,7 +192,7 @@
 
   var OB = window.Onboard, HP = window.Help, EX = window.Explore, MI = window.Mine, HT = window.Hotel;
   // Отель: плитка в день ночёвки, ссылка — утром дня посадки (тот же отель, до трансфера)
-  function hotelCta(p) { if (!HT || !HT.has(p.id) || p.hotel) return ''; var o = byId(HT.href(p.id).split('/')[2]).hotel; return HP.link(HT.href(p.id), 'pin', 'Отель ' + esc(o.name), 'завтрак, выезд из номера до 12:00, что рядом'); }
+  function hotelCta(p) { if (!HT || !HT.has(p.id) || p.hotel) return ''; var o = byId(HT.href(p.id).split('/')[2]).hotel; return HP.link(HT.href(p.id), 'bed', 'Отель ' + esc(o.name), 'завтрак, выезд из номера до 12:00, что рядом'); }
   function shipCta(sub) { return OB ? '<a class="cta" href="#/ship">' + I('ship', 24, 1.8) + '<span><b>Всё о лайнере</b><small>' + sub + '</small></span>' + I('arrow', 20, 2) + '</a>' : ''; }
   function prepCta() {
     var c = OB && OB.prepStatus(); if (!c) return '';
@@ -219,7 +219,7 @@
     else {
       if (window.APP_MAPS[t.id]) acts.push(['#/map/' + t.id, 'map', 'Карта города']);
       acts.push(['#/port/' + t.id, 'see', 'Что посмотреть'], ['#/show/' + lang, 'chat', 'Фразы']);
-      if (t.hotel && HT) acts.push([HT.href(t.id), 'pin', 'Отель']);
+      if (t.hotel && HT) acts.push([HT.href(t.id), 'bed', 'Отель']);
       if (t.kind === 'embark') acts.push(['#/plan', 'ship', 'Схема палуб']);
     }
     h += EX.tiles(acts) + hotelCta(t) + nearCta(t);
@@ -326,7 +326,7 @@
       acts.push(['#/map/' + p.id, 'map', 'Карта']);
       if (HP.hasNear(p)) acts.push(['#/near/' + p.id, 'pin', 'Рядом со мной']);
       acts.push(['#/show/' + langFor(p), 'chat', 'Фразы']);
-      if (p.hotel && HT) acts.push([HT.href(p.id), 'pin', 'Отель']);
+      if (p.hotel && HT) acts.push([HT.href(p.id), 'bed', 'Отель']);
     }
     if (acts.length) h += EX.tiles(acts);
     h += hotelCta(p);

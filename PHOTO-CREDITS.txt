@@ -114,3 +114,4 @@ MSC Orchestra: официальные фото MSC Cruises, диск PAC GROUP �
   img/orchestra/cruise-card.jpg — круизная карта MSC Seaview (фото в открытом доступе, прислано агентством)
 
 Отель Akgün Istanbul (экран «Отель», img/orchestra/hotel-*.jpg): фото отеля Akgün Istanbul Hotel — фасад, номер, лобби, кафе, завтрак, хамам. Прислала Hanna 04.12.2026.
+Схема «Рядом с отелем» (img/orchestra/hotel-map.jpg): © OpenStreetMap contributors, ODbL; подложка Protomaps.

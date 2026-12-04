@@ -161,7 +161,7 @@
         new maplibregl.Marker({ element: d }).setLngLat([q[1], q[2]]).setPopup(new maplibregl.Popup({ offset: 18 }).setText(q[0].replace(/^\S+\s/, ''))).addTo(map);
       });
       if (cfg.ship) {
-        var sd = document.createElement('div'); sd.className = 'poi shipm'; sd.innerHTML = window.UI ? window.UI.icon('ship', 18, 2.2) : '⚓';
+        var sd = document.createElement('div'); sd.className = 'poi shipm'; sd.innerHTML = window.UI ? window.UI.icon(cfg.shipIcon || 'ship', 18, 2.2) : '⚓';
         new maplibregl.Marker({ element: sd }).setLngLat([cfg.ship[0], cfg.ship[1]]).setPopup(new maplibregl.Popup({ offset: 18 }).setText(cfg.ship[2])).addTo(map);
       }
       if (opts.toShip && (cfg.target || cfg.ship)) toShip(map, el, cfg);
