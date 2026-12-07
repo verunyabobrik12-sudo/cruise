@@ -87,7 +87,7 @@
 
   function style(name) {
     var flavor = Object.assign({}, basemaps.namedFlavor('light'), PAL);
-    var L = basemaps.layers('protomaps', flavor, { lang: 'en' }).filter(function (l) { return l.id !== 'pois'; });
+    var L = basemaps.layers('protomaps', flavor, { lang: 'ru' }).filter(function (l) { return l.id !== 'pois'; });
     // дома: плотная заливка и тонкий контур, чтобы читались отдельные здания
     var bi = -1; L.forEach(function (l, i) { if (l.id === 'buildings') bi = i; });
     if (bi > -1) {
@@ -113,7 +113,7 @@
       TB.forEach(function (r) {
         var lim = r[0] >= 17 || c[0] === 'health' ? 99 : Math.floor(r[0]);
         L.push({ id: 'poi-t-' + c[0] + '-' + r[0], type: 'symbol', source: 'protomaps', 'source-layer': 'pois', minzoom: r[0], maxzoom: r[1], filter: ['all', f, ['has', 'name'], ['<=', ['coalesce', ['get', 'min_zoom'], 99], lim]],
-          layout: { visibility: vis, 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 1.2], 'text-max-width': 7, 'text-optional': true },
+          layout: { visibility: vis, 'text-field': ['coalesce', ['get', 'name:ru'], ['get', 'name']], 'text-font': ['Noto Sans Medium'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 1.2], 'text-max-width': 7, 'text-optional': true },
           paint: { 'text-color': c[1], 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } });
       });
     });
@@ -123,7 +123,7 @@
     return {
       version: 8,
       sprite: base + 'sprites/light',
-      glyphs: base + 'fonts/{fontstack}/{range}.pbf',
+      glyphs: 'glyph://{fontstack}/{range}', // через свой обработчик: нет файла шрифта (арабская вязь и т. п.) — пустой шрифт, а не пустой квадрат карты
       sources: { protomaps: { type: 'vector', url: 'pmtiles://mem-' + name, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' } },
       layers: L,
     };
@@ -152,7 +152,13 @@
     if (current) { try { current.remove(); } catch (e) {} current = null; }
     el.innerHTML = '<div class="note" style="padding:14px">Загружаю карту…</div>';
     return load(cfg.file).then(function (p) {
-      if (!protocolReady) { var proto = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', proto.tile); window.__proto = proto; protocolReady = true; }
+      if (!protocolReady) {
+        // MapLibre бросает рисовать весь квадрат карты, если не нашёл файл шрифта: отдаём пустой шрифт, подпись просто без этих букв
+        maplibregl.addProtocol('glyph', function (p) {
+          var parts = p.url.replace(/^glyph:\/\//, '').split('/').map(function (x) { return encodeURIComponent(decodeURIComponent(x)); });
+          return fetch(base + 'fonts/' + parts.join('/') + '.pbf').then(function (r) { return r.ok ? r.arrayBuffer() : new ArrayBuffer(0); }, function () { return new ArrayBuffer(0); }).then(function (d) { return { data: d }; });
+        });
+        var proto = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', proto.tile); window.__proto = proto; protocolReady = true; }
       window.__proto.add(p);
       el.innerHTML = '';
       return p.getHeader().then(function (h) { return [p, h]; });
@@ -171,7 +177,7 @@
       map.addControl(geoCtl, 'top-right');
       map.addControl(new FullCtl(), 'top-right');
       map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
-      geoCtl.on('geolocate', function (e) { lastMe = [e.coords.longitude, e.coords.latitude]; });
+      geoCtl.on('geolocate', function (e) { setMe([e.coords.longitude, e.coords.latitude], e.coords.accuracy); });
       // Метки гида и лайнер: нажали — карточка с кнопкой «Маршрут пешком»
       cfg.pois.forEach(function (q) {
         var d = document.createElement('div'); d.className = 'poi ' + q[3]; d.textContent = q[0].split(' ')[0];
@@ -186,14 +192,15 @@
       // Любое место карты: музей, магазин, аптека, остановка — нажали на значок или подпись
       map.on('click', function (e) {
         var ids = map.getStyle().layers.filter(function (l) { return l.id.indexOf('poi-') === 0 && map.getLayoutProperty(l.id, 'visibility') !== 'none'; }).map(function (l) { return l.id; });
-        var p = e.point, f = ids.length ? map.queryRenderedFeatures([[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]], { layers: ids })[0] : null;
+        var p = e.point, fs = ids.length ? map.queryRenderedFeatures([[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]], { layers: ids }) : [], f = null, fd = Infinity;
+        fs.forEach(function (x) { if (x.geometry.type !== 'Point') return; var q = map.project(x.geometry.coordinates), dd = Math.hypot(q.x - p.x, q.y - p.y); if (dd < fd) { fd = dd; f = x; } });
         if (!f) { var oc = el.querySelector('.mcard'); if (oc) oc.remove(); return; }
         var pr = f.properties, c = f.geometry.coordinates, ru = pr['name:ru'], nm = ru || pr.name || KIND_RU[pr.kind] || 'Точка на карте';
         card(map, el, cfg, { lon: c[0], lat: c[1], name: nm, kind: KIND_RU[pr.kind] || '', local: pr.name && pr.name !== nm ? pr.name : '' });
       });
-      if (opts.toShip && (cfg.target || cfg.ship)) nav(map, el, cfg, cfg.target || cfg.ship, cfg.target ? 'цели: ' + cfg.target[2] : cfg.to || 'лайнера', false, !!cfg.target);
+      if (opts.toShip && (cfg.target || cfg.ship)) { map.__base = function () { nav(map, el, cfg, cfg.target || cfg.ship, cfg.target ? 'цели: ' + cfg.target[2] : cfg.to || 'лайнера', false, !!cfg.target); }; map.__base(); }
       chips(el, map);
-      if (opts.cat) { map.jumpTo({ zoom: Math.max(cfg.zoom, 15.2) }); var cb = document.querySelector('#chips [data-c="' + opts.cat + '"]'); if (cb) { if (!cb.classList.contains('on')) cb.click(); cb.parentNode.scrollLeft = cb.offsetLeft - 14; } }
+      if (opts.cat) { map.jumpTo({ zoom: Math.max(cfg.zoom, 15.2) }); var cb = document.querySelector('#chips [data-c="' + opts.cat + '"]'); if (cb) { Array.prototype.forEach.call(document.querySelectorAll('#chips .chip.on'), function (o) { var k = o.getAttribute('data-c'); if (k !== opts.cat && k !== 'sight' && k !== 'transport') o.click(); }); if (!cb.classList.contains('on')) cb.click(); cb.parentNode.scrollLeft = cb.offsetLeft - 14; } }
       // Пеший маршрут гида: заранее построен по дорогам OSM и лежит в data/<город>.json (работает офлайн)
       // гида нет (порт Пирей, отель: noRoute) — файл не запрашиваем
       (cfg.noRoute ? Promise.resolve(null) : fetch('data/' + cfg.file + '.json').then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })).then(function (g) {
@@ -224,7 +231,10 @@
 
   // Маршрут пешком по улицам от синей точки до цели (лайнер, отель, место гида или любой значок на карте), без интернета (walk.js).
   // Если человек за краем сети улиц или пути нет — прямая пунктирная линия и честная подпись.
-  var watchId = null, lastMe = null;
+  var watchId = null, lastMe = null, lastAt = 0, lastAcc = 0;
+  function setMe(me, acc) { lastMe = me; lastAt = Date.now(); lastAcc = acc || 0; }
+  // своя точка годится, только если свежая (до 2 минут): вчерашняя из другого порта уводит маршрут не туда
+  function freshMe() { return lastMe && Date.now() - lastAt < 120000 ? lastMe : null; }
   var dist = function (a, b) { return window.Walk.dist(a, b); };
   function far(d) { return d < 1000 ? Math.max(10, Math.round(d / 10) * 10) + ' м' : (d / 1000).toFixed(1).replace('.', ',') + ' км'; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -233,6 +243,7 @@
   // to — «до кого» в подписи (лайнера, отеля, «Голубая мечеть»); closable — крестик «закончить маршрут»; pin — флажок цели
   function nav(map, el, cfg, target, to, closable, pin) {
     stopNav(map, el);
+    var isShip = !!cfg.ship && target[0] === cfg.ship[0] && target[1] === cfg.ship[1];
     var end = [target[0], target[1]], N = map.__nav = { on: true };
     ['route-casing', 'route-line', 'route-ride'].forEach(function (id) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); });
     if (pin) { var pd = document.createElement('div'); pd.className = 'tgt-pin'; N.pin = new maplibregl.Marker({ element: pd, anchor: 'bottom' }).setLngLat(end).addTo(map); }
@@ -240,7 +251,7 @@
     info.innerHTML = '<div class="tsx">Ищу вас по GPS…</div>' + (closable ? '<button type="button" class="mx" aria-label="Закончить маршрут">' + X + '</button>' : '');
     el.appendChild(info); N.info = info;
     var tt = info.querySelector('.tsx');
-    if (closable) info.querySelector('.mx').onclick = function () { stopNav(map, el); };
+    if (closable) info.querySelector('.mx').onclick = function () { stopNav(map, el); if (map.__base) map.__base(); };
     var seen = false, graph = null, last = null, res = null;
     function put(id, coords, paint) {
       var data = { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: coords } };
@@ -248,9 +259,9 @@
       map.addSource(id, { type: 'geojson', data: data });
       map.addLayer({ id: id, type: 'line', source: id, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: paint });
     }
-    var draw = function (me) {
+    var draw = function (me, acc) {
       if (!N.on) return;
-      lastMe = me;
+      setMe(me, acc);
       if (!map.__me) { var md = document.createElement('div'); md.className = 'me-dot'; map.__me = new maplibregl.Marker({ element: md }).setLngLat(me).addTo(map); } else map.__me.setLngLat(me);
       if (!last || dist(last, me) > 15) { last = me; res = graph ? window.Walk.route(graph, me, end) : null; }
       var line = res ? res.coords : [];
@@ -258,8 +269,9 @@
       put('back-line', [line], { 'line-color': '#F59F43', 'line-width': 5 });
       // пунктиром — то, чего нет в сети улиц: до ближайшей улицы и от неё до цели (территория порта, двор музея)
       put('back-gap', res ? [[me, line[0]], [line[line.length - 1], end]] : [[me, end]], { 'line-color': '#F59F43', 'line-width': 4, 'line-dasharray': [1.2, 1.6] });
+      var weak = acc > 80 ? '<br>GPS пока неточный (± ' + far(acc) + '): выйдите на открытое место, линия уточнится.' : '';
       if (res && res.m < 25) tt.innerHTML = '<b>Вы на месте</b>' + esc(to.charAt(0).toUpperCase() + to.slice(1)) + ' — рядом с вами.';
-      else if (res) tt.innerHTML = '<b>' + far(res.m) + ' до ' + esc(to) + '</b>По улицам · пешком ≈ ' + Math.max(1, Math.round(res.m / 70)) + ' мин' + (res.m > 3000 ? '<br>Это далеко: удобнее такси.' : '') + (res.gapTo > 40 ? '<br>Пунктир у цели: ' + (cfg.ship && target === cfg.ship ? 'дальше по указателям и охране порта.' : 'на месте ищите вход.') : '');
+      else if (res) tt.innerHTML = '<b>' + far(res.m) + ' до ' + esc(to) + '</b>По улицам · пешком ≈ ' + Math.max(1, Math.round(res.m / 70)) + ' мин' + (res.m > 3000 ? '<br>Это далеко: удобнее такси.' : '') + (res.gapTo > 40 ? '<br>Пунктир у цели: ' + (isShip ? 'дальше по указателям и охране порта.' : 'на месте ищите вход.') : '') + weak;
       else tt.innerHTML = '<b>' + far(dist(me, end)) + ' до ' + esc(to) + '</b>По прямой. Отсюда маршрут по улицам построить не могу: вы за краем офлайн-карты. Возьмите такси или звоните.';
       if (!seen) {
         seen = true;
@@ -267,14 +279,14 @@
         map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: { top: 130, bottom: 40, left: 40, right: 60 }, maxZoom: 16.5, duration: 0 });
         // длинный путь целиком не помещается — тогда показываем человека и начало дороги
         if (!map.getBounds().contains(me)) map.jumpTo({ center: me, zoom: 14.5 });
-      }
+      } else if (!map.isMoving() && !map.getBounds().contains(me)) map.easeTo({ center: me, duration: 600 }); // ушёл за край экрана — карта догоняет
     };
     if (!navigator.geolocation) { tt.textContent = 'GPS недоступен на этом телефоне'; return; }
     var go = function () {
       window.Walk.load(cfg.file).then(function (g) { graph = g; }, function () {}).then(function () {
         if (current !== map || !N.on) return;
-        if (lastMe) draw(lastMe); // уже знаем, где человек, — рисуем сразу, не ждём нового сигнала GPS
-        watchId = navigator.geolocation.watchPosition(function (pos) { draw([pos.coords.longitude, pos.coords.latitude]); }, function () { if (!seen) tt.textContent = 'Не вижу GPS. Включите геолокацию в настройках телефона.'; }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+        if (freshMe()) draw(lastMe, lastAcc); // уже знаем, где человек, — рисуем сразу, не ждём нового сигнала GPS
+        watchId = navigator.geolocation.watchPosition(function (pos) { draw([pos.coords.longitude, pos.coords.latitude], pos.coords.accuracy); }, function () { if (!seen) tt.textContent = 'Не вижу GPS. Включите геолокацию в настройках телефона.'; }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
       });
     };
     if (map.__ready) go(); else map.once('load', go);
@@ -291,7 +303,7 @@
   function card(map, el, cfg, t) {
     var old = el.querySelector('.mcard'); if (old) old.remove();
     var box = document.createElement('div'); box.className = 'mcard';
-    var d = lastMe ? dist(lastMe, [t.lon, t.lat]) : null;
+    var d = freshMe() ? dist(lastMe, [t.lon, t.lat]) : null;
     box.innerHTML = '<button type="button" class="mx" aria-label="Закрыть">' + X + '</button>' +
       (t.kind ? '<small>' + esc(t.kind) + '</small>' : '') + '<b>' + esc(t.name) + '</b>' + (t.local ? '<div class="loc">' + esc(t.local) + '</div>' : '') +
       (d != null ? '<div class="loc">' + far(d) + ' от вас по прямой</div>' : '') +
